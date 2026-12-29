@@ -11,7 +11,6 @@ const PRODUCTS = [
   { id: "AE-1005010", title: "Luminária LED Monitor", category: "Criadores", price: 119.0, image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=85", variants: ["Alumínio", "RGB Traseiro"], specs: ["Luz assimétrica sem reflexo", "Controle giratório sem fio", "Índice de cor CRI > 95"] }
 ];
 
-// Tabela realista de frete e prazo por UF do Brasil (Frete Grátis acima de R$ 199)
 const FRETE_POR_UF = {
   SP: [14.9, "4–6 dias úteis"], RJ: [16.9, "5–7 dias úteis"], MG: [16.9, "5–7 dias úteis"], ES: [17.9, "5–8 dias úteis"],
   DF: [18.9, "5–8 dias úteis"], GO: [18.9, "5–8 dias úteis"], MS: [19.9, "6–9 dias úteis"], MT: [21.9, "6–10 dias úteis"],
@@ -23,9 +22,9 @@ const FRETE_POR_UF = {
 };
 
 const THEMES = [
-  { id: "marfim", label: "Marfim" },
+  { id: "terracota", label: "Terracota" },
   { id: "solar", label: "Solar" },
-  { id: "pessego", label: "Pêssego" }
+  { id: "marfim", label: "Marfim" }
 ];
 
 let state = {
@@ -36,11 +35,11 @@ let state = {
   onlyFavs: false,
   themeIdx: 0,
   selectedVar: {},
-  shipping: null, // { cep, cidade, uf, rua, valor, prazo }
-  favs: JSON.parse(localStorage.getItem("wincy_v3_favs") || "[]"),
-  cart: JSON.parse(localStorage.getItem("wincy_v3_cart") || "[]"),
-  coupon: localStorage.getItem("wincy_v3_coupon") || "",
-  feedbacks: JSON.parse(localStorage.getItem("wincy_v3_fb") || "[]"),
+  shipping: null,
+  favs: JSON.parse(localStorage.getItem("wincy_v4_favs") || "[]"),
+  cart: JSON.parse(localStorage.getItem("wincy_v4_cart") || "[]"),
+  coupon: localStorage.getItem("wincy_v4_coupon") || "",
+  feedbacks: JSON.parse(localStorage.getItem("wincy_v4_fb") || "[]"),
   fbStars: 5,
   aiProvider: localStorage.getItem("wincy_ai_provider") || "local",
   aiKey: localStorage.getItem("wincy_ai_key") || ""
@@ -53,15 +52,85 @@ function toast(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(window.__t);
-  window.__t = setTimeout(() => { el.hidden = true; }, 2400);
+  window.__t = setTimeout(() => { el.hidden = true; }, 2300);
 }
 
 function persist() {
-  localStorage.setItem("wincy_v3_favs", JSON.stringify(state.favs));
-  localStorage.setItem("wincy_v3_cart", JSON.stringify(state.cart));
-  localStorage.setItem("wincy_v3_coupon", state.coupon);
-  localStorage.setItem("wincy_v3_fb", JSON.stringify(state.feedbacks));
+  localStorage.setItem("wincy_v4_favs", JSON.stringify(state.favs));
+  localStorage.setItem("wincy_v4_cart", JSON.stringify(state.cart));
+  localStorage.setItem("wincy_v4_coupon", state.coupon);
+  localStorage.setItem("wincy_v4_fb", JSON.stringify(state.feedbacks));
 }
+
+// ==================== MOSAICO PIXELADO INTERATIVO (REEL 4) ====================
+(function initPixelSky() {
+  const canvas = document.getElementById("pixelSkyCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const CELL = 34;
+  let cols = 0, rows = 0, mouseX = -999, mouseY = -999;
+  const palette = ["#E59A76", "#F0B999", "#F5D2B8", "#E3845E", "#F8E5D3", "#D94C31"];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cols = Math.ceil(canvas.width / CELL);
+    rows = Math.ceil(canvas.height / CELL);
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const maxY = Math.min(rows, Math.ceil((window.innerHeight * 0.72) / CELL));
+    for (let r = 0; r < maxY; r++) {
+      const fade = 1 - r / maxY;
+      for (let c = 0; c < cols; c++) {
+        const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+        const frac = hash - Math.floor(hash);
+        if (frac < 0.38) continue;
+        const x = c * CELL;
+        const y = r * CELL;
+        const dist = Math.hypot(x + CELL / 2 - mouseX, y + CELL / 2 - mouseY);
+        const boost = dist < 130 ? (1 - dist / 130) * 0.45 : 0;
+        ctx.fillStyle = palette[Math.floor(frac * palette.length) % palette.length];
+        ctx.globalAlpha = Math.min(0.62, fade * (0.14 + frac * 0.22) + boost);
+        ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    requestAnimationFrame(draw);
+  }, { passive: true });
+  resize();
+})();
+
+// ==================== REFLEXO ESPECULAR LIQUID GLASS + SCROLL MORPH ====================
+document.addEventListener("mousemove", (e) => {
+  document.querySelectorAll(".liquid-glass, .face-front").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (e.clientX >= r.left - 40 && e.clientX <= r.right + 40 && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40) {
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }
+  });
+}, { passive: true });
+
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  const tile = document.getElementById("inlineHeroTile");
+  if (tile) {
+    const sc = 1 + Math.min(0.18, y / 1200);
+    tile.style.transform = `scale(${sc})`;
+  }
+  const dots = [document.getElementById("rail0"), document.getElementById("rail1"), document.getElementById("rail2")];
+  const idx = y < 280 ? 0 : y < 950 ? 1 : 2;
+  dots.forEach((d, i) => d?.classList.toggle("active", i === idx));
+}, { passive: true });
 
 function goPage(name) {
   state.page = name;
@@ -136,8 +205,8 @@ function renderGrid() {
               ${p.variants.map((v) => `<button class="v-pill ${v === activeVar ? "active" : ""}" onclick="pickVar('${p.id}','${v}', this)">${v}</button>`).join("")}
             </div>
             <div class="back-actions">
-              <button class="btn-magnetic ghost sm" onclick="openProduct('${p.id}')">Detalhes</button>
-              <button class="btn-magnetic primary sm" onclick="addToCart('${p.id}')">+ Sacola</button>
+              <button class="pill-btn" onclick="openProduct('${p.id}')">Detalhes</button>
+              <button class="cta-black-pill" style="background:#D94C31" onclick="addToCart('${p.id}')">+ Sacola</button>
             </div>
           </div>
         </div>
@@ -165,30 +234,24 @@ function openProduct(id) {
       <h2>${p.title}</h2>
       <div class="prod-price-big">${brl(p.price)}</div>
       <div style="font-size:13px;color:var(--ink-soft)">ou 6x de ${brl(p.price / 6)} sem juros · Frete Grátis acima de R$ 199</div>
-
       <div style="margin-top:16px;font-size:12.5px;font-weight:700;color:var(--ink-soft)">Variante:</div>
       <div class="var-pills" style="margin-top:8px">
         ${p.variants.map((v) => `<button class="f-btn ${v === activeVar ? "active" : ""}" onclick="state.selectedVar['${p.id}']='${v}'; openProduct('${p.id}')">${v}</button>`).join("")}
       </div>
-
-      <ul class="prod-specs">
-        ${p.specs.map((s) => `<li>${s}</li>`).join("")}
-      </ul>
-
+      <ul class="prod-specs">${p.specs.map((s) => `<li>${s}</li>`).join("")}</ul>
       <div class="cep-box">
         <strong style="font-size:13.5px">🚚 Calcular frete para sua localidade</strong>
         <div class="cep-row">
           <input id="prodCepInput" type="text" maxlength="9" placeholder="CEP (ex.: 72850-000)" value="${state.shipping?.cep || ""}" />
-          <button class="btn-magnetic primary sm" onclick="calcularFreteCEP('prodCepInput','prodCepRes', ${p.price})">Calcular</button>
+          <button class="cta-black-pill" onclick="calcularFreteCEP('prodCepInput','prodCepRes', ${p.price})">Calcular</button>
         </div>
         <div class="cep-result" id="prodCepRes" ${state.shipping ? "" : "hidden"}>
           ${state.shipping ? formatFreteMsg(state.shipping, p.price) : ""}
         </div>
       </div>
-
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn-magnetic primary" style="flex:1" onclick="addToCart('${p.id}'); goPage('checkout')">Comprar agora →</button>
-        <button class="btn-magnetic ghost" onclick="addToCart('${p.id}')">+ Adicionar à sacola</button>
+        <button class="cta-black-pill lg" style="flex:1;justify-content:center" onclick="addToCart('${p.id}'); goPage('checkout')">Comprar agora →</button>
+        <button class="pill-btn lg" onclick="addToCart('${p.id}')">+ Sacola</button>
       </div>
     </div>
   `;
@@ -197,16 +260,13 @@ function openProduct(id) {
 
 function formatFreteMsg(sh, baseSubtotal) {
   const gratis = baseSubtotal >= 199;
-  return `<b>${sh.cidade} - ${sh.uf}</b>${sh.rua ? ` (${sh.rua})` : ""} · Prazo estimado: <b>${sh.prazo}</b> · Frete: <b>${gratis ? "GRÁTIS 🎉" : brl(sh.valor)}</b>`;
+  return `<b>${sh.cidade} - ${sh.uf}</b>${sh.rua ? ` (${sh.rua})` : ""} · Prazo: <b>${sh.prazo}</b> · Frete: <b>${gratis ? "GRÁTIS 🎉" : brl(sh.valor)}</b>`;
 }
 
 async function calcularFreteCEP(inputId, resultId, subtotalRef) {
   const raw = (document.getElementById(inputId)?.value || "").replace(/\D/g, "");
   const resBox = document.getElementById(resultId);
-  if (raw.length !== 8) {
-    toast("Digite um CEP válido com 8 números");
-    return;
-  }
+  if (raw.length !== 8) return toast("Digite um CEP com 8 números");
   resBox.hidden = false;
   resBox.textContent = "Consultando localidade...";
   try {
@@ -216,8 +276,7 @@ async function calcularFreteCEP(inputId, resultId, subtotalRef) {
     const uf = data.uf || "DF";
     const [valor, prazo] = FRETE_POR_UF[uf] || [22.9, "7–10 dias úteis"];
     state.shipping = { cep: data.cep, cidade: data.localidade, uf, rua: data.logradouro || data.bairro || "", valor, prazo };
-    const sub = subtotalRef ?? getCartSubtotal();
-    resBox.innerHTML = formatFreteMsg(state.shipping, sub);
+    resBox.innerHTML = formatFreteMsg(state.shipping, subtotalRef ?? getCartSubtotal());
     if (document.getElementById("ckCidade")) {
       document.getElementById("ckCidade").value = `${data.localidade} - ${uf}`;
       if (data.logradouro) document.getElementById("ckRua").value = data.logradouro;
@@ -225,7 +284,7 @@ async function calcularFreteCEP(inputId, resultId, subtotalRef) {
     }
     if (state.page === "checkout") renderCheckout();
   } catch {
-    resBox.innerHTML = "Não foi possível consultar esse CEP agora. Tente outro CEP brasileiro (8 dígitos).";
+    resBox.innerHTML = "CEP não localizado agora. Tente outro CEP brasileiro (8 dígitos).";
   }
 }
 
@@ -233,13 +292,11 @@ async function calcularFreteCEP(inputId, resultId, subtotalRef) {
 function getCartSubtotal() {
   return state.cart.reduce((a, c) => a + (PRODUCTS.find((x) => x.id === c.id)?.price || 0) * c.qty, 0);
 }
-
 function toggleFav(id) {
   if (state.favs.includes(id)) { state.favs = state.favs.filter((x) => x !== id); toast("Removido dos salvos"); }
   else { state.favs.push(id); toast("♥ Salvo"); }
   persist(); syncBadges(); renderGrid();
 }
-
 function addToCart(id) {
   const p = PRODUCTS.find((x) => x.id === id);
   if (!p) return;
@@ -250,19 +307,18 @@ function addToCart(id) {
   persist(); syncBadges(); renderCart();
   toast(`+ ${p.title}`);
 }
-
 function changeQty(idx, delta) {
   state.cart[idx].qty += delta;
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
   persist(); syncBadges(); renderCart();
   if (state.page === "checkout") renderCheckout();
 }
-
 function syncBadges() {
+  const q = state.cart.reduce((a, c) => a + c.qty, 0);
   document.getElementById("dockFavCount").textContent = state.favs.length;
-  document.getElementById("dockCartCount").textContent = state.cart.reduce((a, c) => a + c.qty, 0);
+  document.getElementById("dockCartCount").textContent = q;
+  document.getElementById("topCartDot").textContent = q;
 }
-
 function renderCart() {
   const body = document.getElementById("cartItems");
   if (!state.cart.length) {
@@ -270,17 +326,11 @@ function renderCart() {
   } else {
     body.innerHTML = state.cart.map((c, idx) => {
       const p = PRODUCTS.find((x) => x.id === c.id);
-      return `
-        <div class="c-row">
-          <img src="${p.image}" alt="${p.title}" />
-          <div class="c-mid"><b>${p.title}</b><div style="font-size:11px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div>
-          <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div>
-        </div>`;
+      return `<div class="c-row"><img src="${p.image}" alt="${p.title}" /><div class="c-mid"><b>${p.title}</b><div style="font-size:11px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div><div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div></div>`;
     }).join("");
   }
   document.getElementById("cartTotal").textContent = brl(getCartSubtotal());
 }
-
 function renderCheckout() {
   const box = document.getElementById("checkoutItems");
   if (!state.cart.length) {
@@ -288,12 +338,7 @@ function renderCheckout() {
   } else {
     box.innerHTML = state.cart.map((c, idx) => {
       const p = PRODUCTS.find((x) => x.id === c.id);
-      return `
-        <div class="c-row" style="margin-bottom:8px">
-          <img src="${p.image}" alt="${p.title}" />
-          <div class="c-mid"><b>${p.title}</b><div style="font-size:11.5px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div>
-          <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div>
-        </div>`;
+      return `<div class="c-row" style="margin-bottom:8px"><img src="${p.image}" alt="${p.title}" /><div class="c-mid"><b>${p.title}</b><div style="font-size:11.5px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div><div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div></div>`;
     }).join("");
   }
   const sub = getCartSubtotal();
@@ -302,39 +347,25 @@ function renderCheckout() {
   document.getElementById("ckSubtotal").textContent = brl(sub);
   document.getElementById("ckDiscRow").hidden = disc <= 0;
   document.getElementById("ckDiscount").textContent = `- ${brl(disc)}`;
-  document.getElementById("ckShipping").textContent = !state.shipping
-    ? "Informe o CEP"
-    : (shipVal === 0 ? `GRÁTIS (${state.shipping.uf})` : `${brl(shipVal)} (${state.shipping.uf})`);
+  document.getElementById("ckShipping").textContent = !state.shipping ? "Informe o CEP" : (shipVal === 0 ? `GRÁTIS (${state.shipping.uf})` : `${brl(shipVal)} (${state.shipping.uf})`);
   document.getElementById("ckTotal").textContent = brl(Math.max(0, sub - disc) + shipVal);
 }
 
-// ==================== AJUDA & WINCY IA (NVIDIA NEMOTRON / GEMINI + LOCAL) ====================
-const SITE_SYSTEM_PROMPT = `Você é a assistente de ajuda oficial do site Wincy (loja/catálogo minimalista).
-Responda SEMPRE em português do Brasil, de forma curta, simpática e direta, focada APENAS em dúvidas do site, frete por região (frete grátis acima de R$ 199, prazo de 4 a 15 dias úteis dependendo do estado), cupom ativo (WINCY15 = 15% OFF), trocas/garantia (30 dias) e os 10 produtos do catálogo: ${PRODUCTS.map(p => `${p.title} (${brl(p.price)})`).join(", ")}.`;
+// ==================== AJUDA & WINCY IA ====================
+const SITE_SYSTEM_PROMPT = `Você é a assistente de ajuda oficial da loja Wincy. Responda em PT-BR curto e simpático, focado apenas em dúvidas do site, frete por CEP (grátis acima de R$ 199), cupom WINCY15 (15% OFF), trocas (30 dias) e os 10 produtos: ${PRODUCTS.map(p => `${p.title} (${brl(p.price)})`).join(", ")}.`;
 
 async function replyHelpAI(userMsg) {
   const low = userMsg.toLowerCase();
-
-  // Se o usuário configurou NVIDIA Nemotron ou Gemini API Key, chama ao vivo!
   if (state.aiProvider === "nvidia" && state.aiKey) {
     try {
       const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.aiKey}` },
-        body: JSON.stringify({
-          model: "nvidia/llama-3.1-nemotron-70b-instruct",
-          messages: [{ role: "system", content: SITE_SYSTEM_PROMPT }, { role: "user", content: userMsg }],
-          max_tokens: 240, temperature: 0.4
-        })
+        body: JSON.stringify({ model: "nvidia/llama-3.1-nemotron-70b-instruct", messages: [{ role: "system", content: SITE_SYSTEM_PROMPT }, { role: "user", content: userMsg }], max_tokens: 240, temperature: 0.4 })
       });
-      if (r.ok) {
-        const j = await r.json();
-        const txt = j.choices?.[0]?.message?.content?.trim();
-        if (txt) return `${txt}<br><small style="opacity:.6">⚡ via NVIDIA Nemotron</small>`;
-      }
+      if (r.ok) { const j = await r.json(); const txt = j.choices?.[0]?.message?.content?.trim(); if (txt) return `${txt}<br><small style="opacity:.6">⚡ via NVIDIA Nemotron</small>`; }
     } catch {}
   }
-
   if (state.aiProvider === "gemini" && state.aiKey) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.aiKey)}`, {
@@ -342,32 +373,16 @@ async function replyHelpAI(userMsg) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ contents: [{ parts: [{ text: `${SITE_SYSTEM_PROMPT}\n\nCliente: ${userMsg}` }] }] })
       });
-      if (r.ok) {
-        const j = await r.json();
-        const txt = j.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (txt) return `${txt}<br><small style="opacity:.6">✨ via Google Gemini</small>`;
-      }
+      if (r.ok) { const j = await r.json(); const txt = j.candidates?.[0]?.content?.parts?.[0]?.text?.trim(); if (txt) return `${txt}<br><small style="opacity:.6">✨ via Google Gemini</small>`; }
     } catch {}
   }
-
-  // Motor local inteligente de ajuda do site (instantâneo, zero custo)
-  if (low.includes("frete") || low.includes("cep") || low.includes("entrega") || low.includes("prazo")) {
-    return "O frete é calculado na hora pelo seu <b>CEP</b> (Sudeste/Centro-Oeste: 4–8 dias úteis; Sul: 5–9 dias; Nordeste/Norte: 7–15 dias). Acima de <b>R$ 199</b> o frete sai <b>GRÁTIS</b>!";
-  }
-  if (low.includes("cupom") || low.includes("desconto")) {
-    return "O cupom ativo na prévia é o <b>WINCY15</b> — ele dá <b>15% OFF</b> direto na página de finalização!";
-  }
-  if (low.includes("troca") || low.includes("garantia") || low.includes("devol")) {
-    return "Todos os itens do catálogo contam com política de <b>30 dias para troca ou devolução</b> e acompanhamento do pedido por e-mail.";
-  }
+  if (low.includes("frete") || low.includes("cep") || low.includes("prazo")) return "O frete é calculado na hora pelo seu <b>CEP</b> (4 a 15 dias úteis conforme o estado). Acima de <b>R$ 199</b> é <b>GRÁTIS</b>!";
+  if (low.includes("cupom") || low.includes("desconto")) return "Use o cupom <b>WINCY15</b> na finalização para ganhar <b>15% OFF</b>.";
+  if (low.includes("troca") || low.includes("garantia")) return "Você tem <b>30 dias de garantia e troca facilitada</b> em todos os produtos do catálogo.";
   if (low.includes("200") || low.includes("barato") || low.includes("indic")) {
-    const cheap = PRODUCTS.filter((p) => p.price <= 200).map((p) => `• <b>${p.title}</b> (${brl(p.price)})`).join("<br>");
-    return `Ótimas opções até R$ 200 no catálogo:<br>${cheap}`;
+    return `Opções até R$ 200:<br>${PRODUCTS.filter((p) => p.price <= 200).map((p) => `• <b>${p.title}</b> (${brl(p.price)})`).join("<br>")}`;
   }
-  if (low.includes("pag") || low.includes("pix") || low.includes("cart")) {
-    return "Na página de <b>Pedido</b> você já consegue testar o fluxo completo (sacola, CEP e resumo). A etapa final de pagamento real (Pix/Cartão) está em espera para integração.";
-  }
-  return "Posso te ajudar com <b>cálculo de frete por CEP</b>, <b>cupom WINCY15</b>, <b>garantia/trocas</b> ou <b>recomendar produtos</b> do catálogo Wincy. Se quiser respostas com IA generativa, clique em <b>⚙️ Chave IA</b> acima e conecte sua chave NVIDIA ou Gemini!";
+  return "Posso ajudar com <b>frete por CEP</b>, <b>cupom WINCY15</b>, <b>garantia</b> ou <b>recomendações</b>. Clique em <b>⚙️ Chave IA</b> acima se quiser ativar NVIDIA Nemotron ou Gemini!";
 }
 
 async function sendHelpMessage(text) {
@@ -380,31 +395,46 @@ async function sendHelpMessage(text) {
   thinking.textContent = "Pensando...";
   chat.appendChild(thinking);
   chat.scrollTop = chat.scrollHeight;
-  const ans = await replyHelpAI(clean);
-  thinking.innerHTML = ans;
+  thinking.innerHTML = await replyHelpAI(clean);
   chat.scrollTop = chat.scrollHeight;
 }
 
 function renderFeedbacks() {
   const list = document.getElementById("fbList");
-  if (!state.feedbacks.length) { list.innerHTML = ""; return; }
-  list.innerHTML = state.feedbacks.slice(0, 4).map((f) => `
-    <div class="fb-item"><b>${f.name || "Visitante"}</b> · ${"★".repeat(f.stars)}<div style="margin-top:3px;color:var(--ink-soft)">${f.text}</div></div>
-  `).join("");
+  list.innerHTML = state.feedbacks.slice(0, 4).map((f) => `<div class="fb-item"><b>${f.name || "Visitante"}</b> · ${"★".repeat(f.stars)}<div style="margin-top:3px;color:var(--ink-soft)">${f.text}</div></div>`).join("");
 }
 
-// ==================== EVENTOS & INTERAÇÕES ====================
+// ==================== EVENTOS ====================
 function cycleTheme() {
   state.themeIdx = (state.themeIdx + 1) % THEMES.length;
   const t = THEMES[state.themeIdx];
   document.body.dataset.theme = t.id;
   document.getElementById("themeLabel").textContent = t.label;
-  toast(`Cor: ${t.label}`);
+  toast(`Paleta: ${t.label}`);
 }
 
 const heroCard = document.getElementById("heroFlipCard");
 heroCard.onclick = (e) => { if (!e.target.closest("button")) heroCard.classList.toggle("flipped"); };
 document.getElementById("flipHeroBtn").onclick = () => heroCard.classList.toggle("flipped");
+document.getElementById("inlineHeroTile").onclick = () => openProduct("AE-1005001");
+
+// Debounce animado na busca (Reel 3 — The Hidden System!)
+let searchTimer = null;
+const searchBox = document.getElementById("searchBox");
+const debounceTag = document.getElementById("debounceTag");
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  const val = e.target.value;
+  searchBox.classList.add("typing");
+  debounceTag.hidden = !val.trim();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchBox.classList.remove("typing");
+    debounceTag.hidden = true;
+    state.search = val;
+    if (state.page !== "home") goPage("home");
+    renderGrid();
+  }, 260);
+});
 
 // Arrastar janela flutuante da sacola
 const cartWin = document.getElementById("cartWindow");
@@ -425,24 +455,22 @@ window.addEventListener("mousemove", (e) => {
 });
 window.addEventListener("mouseup", () => { dragging = false; });
 
-// Dock Inferior
 document.querySelectorAll(".dock-item").forEach((item) => {
   item.onclick = () => {
     const a = item.dataset.dock;
-    if (a === "home") { goPage("home"); }
+    if (a === "home") goPage("home");
     else if (a === "catalogo") { state.onlyFavs = false; renderGrid(); goPage("home"); setTimeout(() => document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" }), 60); }
     else if (a === "salvos") { state.onlyFavs = !state.onlyFavs; renderGrid(); goPage("home"); setTimeout(() => document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" }), 60); toast(state.onlyFavs ? "Mostrando salvos" : "Mostrando todos"); }
     else if (a === "sacola") { renderCart(); cartWin.hidden = !cartWin.hidden; }
     else if (a === "checkout") { cartWin.hidden = true; goPage("checkout"); }
     else if (a === "help") { cartWin.hidden = true; goPage("help"); }
-    else if (a === "tema") { cycleTheme(); }
+    else if (a === "tema") cycleTheme();
   };
 });
 
 document.getElementById("themeCycleBtn").onclick = cycleTheme;
 document.getElementById("closeCartBtn").onclick = () => { cartWin.hidden = true; };
 document.getElementById("goCheckoutFromDrawer").onclick = () => { cartWin.hidden = true; goPage("checkout"); };
-document.getElementById("searchInput").addEventListener("input", (e) => { state.search = e.target.value; if (state.page !== "home") goPage("home"); renderGrid(); });
 document.getElementById("sortSelect").onchange = (e) => { state.sort = e.target.value; renderGrid(); };
 document.querySelectorAll(".f-btn").forEach((b) => {
   b.onclick = () => {
@@ -457,8 +485,6 @@ document.getElementById("resetBtn").onclick = () => {
   document.querySelectorAll(".f-btn").forEach((x, i) => x.classList.toggle("active", i === 0));
   renderGrid();
 };
-
-// Checkout eventos
 document.getElementById("ckCalcCepBtn").onclick = () => calcularFreteCEP("ckCep", "ckCepResult");
 document.getElementById("ckApplyCouponBtn").onclick = () => {
   const c = document.getElementById("ckCoupon").value.trim().toUpperCase();
@@ -470,11 +496,9 @@ document.getElementById("ckFinishBtn").onclick = () => {
   const num = `WCY-${Math.floor(100000 + Math.random() * 900000)}`;
   const box = document.getElementById("ckSuccessBox");
   box.hidden = false;
-  box.innerHTML = `✅ <b>Pedido #${num} registrado na prévia!</b><br>A etapa de pagamento real (Pix/Cartão) está aguardando integração do gateway.`;
-  toast(`Pedido #${num} criado na prévia!`);
+  box.innerHTML = `✅ <b>Pedido #${num} registrado na prévia!</b><br>Pagamento real (Pix/Cartão) aguardando integração.`;
+  toast(`Pedido #${num} criado!`);
 };
-
-// Ajuda, Chave IA & Feedback eventos
 document.getElementById("toggleApiConfigBtn").onclick = () => {
   const b = document.getElementById("apiConfigBox");
   b.hidden = !b.hidden;
@@ -496,7 +520,6 @@ document.getElementById("helpChatForm").onsubmit = (e) => {
   inp.value = "";
 };
 document.querySelectorAll(".help-chips button").forEach((b) => { b.onclick = () => sendHelpMessage(b.dataset.q); });
-
 document.querySelectorAll("#starRating button").forEach((b) => {
   b.onclick = () => {
     state.fbStars = Number(b.dataset.star);

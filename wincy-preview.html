@@ -6,187 +6,308 @@
   <title>Wincy — Loja &amp; Catálogo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
 :root {
-  --ink: #171311;
-  --ink-soft: #5E534C;
-  --surface: #FFFFFF;
-  --surface-soft: rgba(255, 255, 255, 0.88);
-  --line: rgba(23, 19, 17, 0.08);
-  --accent: #FF5526;
-  --accent-2: #FF8C52;
+  --ink: #141110;
+  --ink-soft: #594D45;
+  --line: rgba(20, 17, 16, 0.09);
+  --accent: #D94C31;
+  --accent-2: #FF7847;
   --mint: #059669;
-  --bg-base: #FBF8F5;
+  --bg-base: #EDE0CF;
+  --bg-light: #F7EFE5;
 }
 
-/* 3 paletas suaves e limpas trocáveis no Dock */
-body[data-theme="marfim"] {
-  --bg-base: #FBF8F5;
-  --orb1: rgba(255, 110, 64, 0.24);
-  --orb2: rgba(246, 197, 167, 0.36);
-  --orb3: rgba(232, 205, 245, 0.26);
+/* 3 intensidades da paleta Terracota / Areia / Pêssego (mais presença!) */
+body[data-theme="terracota"] {
+  --bg-base: #EDE0CF;
+  --bg-light: #F8F1E7;
+  --accent: #D94C31;
+  --accent-2: #FF7B47;
 }
 body[data-theme="solar"] {
-  --bg-base: #FDF5EE;
-  --orb1: rgba(255, 77, 28, 0.32);
-  --orb2: rgba(255, 165, 112, 0.38);
-  --orb3: rgba(247, 209, 186, 0.45);
+  --bg-base: #F4D8C2;
+  --bg-light: #FBF0E6;
+  --accent: #E53E1D;
+  --accent-2: #FF8842;
 }
-body[data-theme="pessego"] {
-  --bg-base: #FAF4F0;
-  --orb1: rgba(235, 94, 56, 0.26);
-  --orb2: rgba(242, 186, 155, 0.42);
-  --orb3: rgba(255, 224, 204, 0.5);
+body[data-theme="marfim"] {
+  --bg-base: #F2E7D8;
+  --bg-light: #FAF6F0;
+  --accent: #C84528;
+  --accent-2: #EB7B4E;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
 body {
   font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg-base);
+  background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-light) 48%, #FAF7F2 100%);
   color: var(--ink);
   min-height: 100vh;
-  padding-bottom: 112px;
+  padding-bottom: 118px;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   transition: background 0.45s ease;
 }
 
-/* MESH TIE-DYE LEVE (GPU-friendly) */
-.mesh-canvas {
+/* MOSAICO PIXELADO INTERATIVO + CLAREIRA CENTRAL (REEL 4) */
+.pixel-sky {
   position: fixed;
   inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 0.92;
+  transition: opacity 0.4s ease;
+}
+.cloud-clearing {
+  position: fixed;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(920px, 94vw);
+  height: 460px;
+  border-radius: 999px;
+  background: radial-gradient(ellipse at center, rgba(255, 252, 248, 0.94) 0%, rgba(248, 240, 230, 0.72) 55%, rgba(248, 240, 230, 0) 80%);
+  filter: blur(26px);
   z-index: -1;
-  overflow: hidden;
   pointer-events: none;
 }
-.orb {
-  position: absolute;
-  border-radius: 999px;
-  filter: blur(84px);
-  transition: background 0.6s ease;
-  will-change: transform;
-  animation: drift 20s ease-in-out infinite alternate;
+
+/* INDICADOR LATERAL DE SCROLL (REEL 4) */
+.scroll-rail {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
-.orb-1 { width: 520px; height: 520px; top: -180px; left: -100px; background: var(--orb1); }
-.orb-2 { width: 560px; height: 560px; top: 10%; right: -160px; background: var(--orb2); animation-delay: -6s; }
-.orb-3 { width: 580px; height: 580px; bottom: -200px; left: 22%; background: var(--orb3); animation-delay: -12s; }
-@keyframes drift {
-  0% { transform: translate3d(0, 0, 0); }
-  100% { transform: translate3d(28px, 34px, 0); }
+.rail-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(20, 17, 16, 0.22);
+  transition: all 0.25s ease;
+}
+.rail-dot.active { height: 22px; background: var(--accent); }
+
+/* APPLE LIQUID GLASS REAL (REEL 1 — REFRAÇÃO ESPECULAR QUE SEGUE O MOUSE!) */
+.liquid-glass {
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.68) 0%, rgba(255, 249, 244, 0.46) 100%);
+  backdrop-filter: blur(24px) saturate(210%) brightness(1.06);
+  -webkit-backdrop-filter: blur(24px) saturate(210%) brightness(1.06);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -1px 1px rgba(217, 76, 49, 0.14),
+    0 18px 42px -18px rgba(20, 17, 16, 0.22);
+}
+.liquid-glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, 0.58), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+.liquid-glass:hover::after { opacity: 1; }
+
+.liquid-glass-dark {
+  background: linear-gradient(145deg, rgba(22, 19, 18, 0.78) 0%, rgba(36, 26, 22, 0.72) 100%);
+  backdrop-filter: blur(28px) saturate(220%);
+  -webkit-backdrop-filter: blur(28px) saturate(220%);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1.5px 0.5px rgba(255, 255, 255, 0.36),
+    inset 0 -1px 1px rgba(255, 120, 71, 0.22),
+    0 24px 54px -14px rgba(15, 12, 10, 0.58);
 }
 
 /* PÁGINAS SPA */
-.page { display: none; animation: fadePage 0.25s ease; }
+.page { display: none; animation: fadePage 0.24s ease; }
 .page.active { display: block; }
 @keyframes fadePage { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-.container { max-width: 1120px; margin: 0 auto; padding: 26px 20px 40px; }
+.container { max-width: 1140px; margin: 0 auto; padding: 26px 20px 40px; }
 
 /* TOP NAV */
 .top-nav {
   position: sticky;
   top: 14px;
-  z-index: 40;
-  max-width: 1120px;
+  z-index: 45;
+  max-width: 1140px;
   margin: 14px auto 0;
-  padding: 9px 16px;
+  padding: 9px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 12px 32px -18px rgba(23, 19, 17, 0.16);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
 }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
-.brand-logo { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 14px -6px rgba(255, 85, 38, 0.45); transition: transform 0.22s ease; }
-.brand:hover .brand-logo { transform: scale(1.06); }
-.brand-name { font-family: "Space Grotesk", sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -0.04em; }
+.brand-logo { width: 38px; height: 38px; border-radius: 12px; object-fit: cover; box-shadow: 0 6px 16px -6px rgba(217, 76, 49, 0.5); transition: transform 0.22s ease; }
+.brand:hover .brand-logo { transform: scale(1.07) rotate(-4deg); }
+.brand-name { font-family: "Space Grotesk", sans-serif; font-size: 21px; font-weight: 700; letter-spacing: -0.04em; }
 
+/* BUSCA COM DEBOUNCE ANIMADO (REEL 3) */
 .search-pill {
+  position: relative;
   flex: 1;
-  max-width: 420px;
+  max-width: 410px;
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(248, 244, 240, 0.9);
-  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(20, 17, 16, 0.1);
   border-radius: 999px;
   padding: 0 14px;
   height: 40px;
+  overflow: hidden;
 }
-.search-pill:focus-within { background: #fff; border-color: rgba(255, 85, 38, 0.45); }
+.search-pill:focus-within { background: #fff; border-color: var(--accent); }
 .search-pill svg { color: var(--ink-soft); flex-shrink: 0; }
 .search-pill input { width: 100%; border: 0; background: transparent; outline: none; font-size: 13.5px; color: var(--ink); }
+.debounce-tag { font-size: 11px; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.debounce-tag[hidden] { display: none; }
+.debounce-bar {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.28s linear;
+}
+.search-pill.typing .debounce-bar { width: 100%; }
 
+.top-right { display: flex; align-items: center; gap: 8px; }
 .pill-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  height: 36px;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
   padding: 0 14px;
   border-radius: 999px;
-  border: 1px solid var(--line);
-  background: #fff;
+  border: 1px solid rgba(20, 17, 16, 0.12);
+  background: rgba(255, 255, 255, 0.86);
   color: var(--ink);
   font-size: 12.5px;
   font-weight: 700;
   cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.18s ease;
 }
-.pill-btn:hover { border-color: rgba(255, 85, 38, 0.4); }
+.pill-btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+.pill-btn.lg { height: 46px; padding: 0 22px; font-size: 14px; }
 .theme-dot { width: 11px; height: 11px; border-radius: 999px; background: linear-gradient(135deg, var(--accent), #F3C4A8); }
 
-/* HERO */
-.hero {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 46px 20px 46px;
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 44px;
-  align-items: center;
-}
-.kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.16em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; }
-.hero h1 { font-family: "Space Grotesk", sans-serif; font-size: clamp(40px, 5.4vw, 64px); line-height: 0.98; letter-spacing: -0.045em; font-weight: 700; }
-.ink-fade { background: linear-gradient(120deg, var(--accent) 0%, #D96B38 65%, #8D5B47 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-.lead { margin-top: 18px; font-size: 15.5px; line-height: 1.65; color: var(--ink-soft); max-width: 470px; }
-.hero-actions { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
-
-.btn-magnetic {
+.cta-black-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 13px 22px;
+  height: 38px;
+  padding: 0 16px;
   border-radius: 999px;
-  font-weight: 700;
-  font-size: 14px;
-  text-decoration: none;
   border: 0;
+  background: #141110;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
   cursor: pointer;
-  transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  box-shadow: 0 10px 24px -10px rgba(20, 17, 16, 0.5);
+  transition: transform 0.18s ease, background 0.18s ease;
 }
-.btn-magnetic.primary { background: var(--ink); color: #fff; box-shadow: 0 12px 26px -12px rgba(23, 19, 17, 0.5); }
-.btn-magnetic.primary:hover { background: var(--accent); transform: translateY(-2px); }
-.btn-magnetic.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-.btn-magnetic.ghost:hover { border-color: rgba(255, 85, 38, 0.45); transform: translateY(-2px); }
-.btn-magnetic.sm { padding: 9px 15px; font-size: 13px; }
-.btn-magnetic.full { width: 100%; }
+.cta-black-pill:hover { background: var(--accent); transform: translateY(-2px); }
+.cta-black-pill.lg { height: 46px; padding: 0 24px; font-size: 14px; }
+.cta-black-pill.full { width: 100%; }
+.cta-dot { min-width: 20px; height: 20px; border-radius: 999px; background: var(--accent); display: grid; place-items: center; font-size: 11px; font-weight: 800; padding: 0 5px; }
 
-/* HERO 3D FLIP 60FPS (SEM BACKDROP-FILTER NAS FACES = ZERO TRAVAMENTO!) */
+/* HERO EDITORIAL + MINIATURA DENTRO DO TÍTULO (REEL 4) */
+.hero { max-width: 1140px; margin: 0 auto; padding: 48px 20px 36px; }
+.hero-center { text-align: center; max-width: 820px; margin: 0 auto 42px; }
+.kicker { display: inline-block; font-size: 11px; font-weight: 800; letter-spacing: 0.18em; color: var(--accent); text-transform: uppercase; margin-bottom: 12px; }
+
+.editorial-title {
+  font-family: "Instrument Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(48px, 7.2vw, 84px);
+  line-height: 0.96;
+  letter-spacing: -0.025em;
+  color: var(--ink);
+}
+.editorial-title em {
+  font-style: italic;
+  background: linear-gradient(115deg, var(--accent) 0%, #B83D22 65%, #6E3424 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.inline-tile {
+  display: inline-flex;
+  vertical-align: middle;
+  width: clamp(68px, 8.5vw, 108px);
+  height: clamp(44px, 5.4vw, 66px);
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 0 6px 8px;
+  border: 2.5px solid #fff;
+  box-shadow: 0 14px 28px -10px rgba(217, 76, 49, 0.55);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.2, 0.85, 0.25, 1);
+}
+.inline-tile:hover { transform: scale(1.12) rotate(-3deg); }
+.inline-tile img { width: 100%; height: 100%; object-fit: cover; }
+
+.lead { margin: 18px auto 0; font-size: 15.5px; line-height: 1.65; color: var(--ink-soft); max-width: 540px; }
+.hero-actions { margin-top: 24px; display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; }
+
+/* BENTO SHOWCASE NO HERO (PEEKING CARDS + 3D 60FPS) */
+.hero-bento {
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr 0.85fr;
+  gap: 18px;
+  align-items: center;
+}
+.bento-side-card {
+  border-radius: 26px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  cursor: pointer;
+  transition: transform 0.25s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.25s ease;
+}
+.bento-side-card:hover { transform: translateY(-6px); }
+.bento-side-card img { width: 100%; height: 170px; object-fit: cover; border-radius: 18px; }
+.bento-kicker { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); }
+.bento-side-card strong { font-size: 16px; font-weight: 800; }
+.bento-foot { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink-soft); }
+.bento-foot b { font-family: "Space Grotesk", sans-serif; font-size: 17px; color: var(--ink); }
+.dark-bento {
+  background: linear-gradient(155deg, #161311 0%, #2A1D17 100%);
+  color: #FFF7F0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 24px 50px -20px rgba(20, 17, 16, 0.45);
+}
+.dark-bento .bento-foot { color: #CBB7AA; }
+.dark-bento .bento-foot b { color: #FFB085; }
+
+/* DESTAQUE 3D 60FPS */
 .hero-right { position: relative; display: flex; justify-content: center; perspective: 1400px; }
 .hero-flip-wrap {
   position: relative;
   width: 100%;
-  max-width: 390px;
-  height: 400px;
+  height: 365px;
   transform-style: preserve-3d;
   will-change: transform;
-  transition: transform 0.55s cubic-bezier(0.2, 0.85, 0.25, 1);
+  transition: transform 0.52s cubic-bezier(0.2, 0.85, 0.25, 1);
   cursor: pointer;
 }
 .hero-flip-wrap.flipped { transform: rotateY(180deg); }
@@ -198,56 +319,35 @@ body {
   -webkit-backface-visibility: hidden;
   transform: translateZ(0);
   background: #FFFFFF;
-  border: 1px solid rgba(23, 19, 17, 0.07);
-  box-shadow: 0 26px 60px -24px rgba(23, 19, 17, 0.18);
-  padding: 15px;
+  border: 1px solid rgba(20, 17, 16, 0.08);
+  box-shadow: 0 26px 58px -22px rgba(20, 17, 16, 0.22);
+  padding: 14px;
   display: flex;
   flex-direction: column;
 }
 .hero-front img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 20px; }
-.hero-caption { display: flex; justify-content: space-between; align-items: center; padding: 14px 6px 4px; }
-.hero-caption small { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; color: var(--accent); }
+.hero-caption { display: flex; justify-content: space-between; align-items: center; padding: 12px 6px 2px; }
+.hero-caption small { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.12em; color: var(--accent); }
 .hero-caption strong { font-size: 17px; font-weight: 800; }
-.price-tag { font-family: "Space Grotesk", sans-serif; font-size: 20px; font-weight: 700; padding: 6px 13px; border-radius: 999px; background: #FFF2EA; color: var(--accent); }
-.hero-back {
-  transform: rotateY(180deg) translateZ(0);
-  padding: 26px;
-  justify-content: space-between;
-  background: #1A1512;
-  color: #FFF8F3;
-}
-.hero-back h3 { font-family: "Space Grotesk", sans-serif; font-size: 23px; }
-.hero-back ul { list-style: none; display: grid; gap: 11px; color: #E5D4C8; font-size: 14px; }
+.price-tag { font-family: "Space Grotesk", sans-serif; font-size: 19px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #FDECE4; color: var(--accent); }
+.hero-back { transform: rotateY(180deg) translateZ(0); padding: 24px; justify-content: space-between; background: #161311; color: #FFF8F3; }
+.hero-back h3 { font-family: "Instrument Serif", Georgia, serif; font-size: 32px; font-weight: 400; }
+.hero-back ul { list-style: none; display: grid; gap: 10px; color: #E5D4C8; font-size: 13.5px; }
 .hero-back li::before { content: "✦ "; color: var(--accent-2); }
-.back-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
-.back-foot strong { font-size: 21px; font-family: "Space Grotesk", sans-serif; }
+.back-foot { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 
-.floating-chip {
-  position: absolute;
-  padding: 8px 14px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 700;
-  background: #FFFFFF;
-  border: 1px solid var(--line);
-  box-shadow: 0 12px 26px -12px rgba(23, 19, 17, 0.16);
-  pointer-events: none;
-}
-.chip-a { top: -14px; right: 6px; color: var(--accent); }
-.chip-b { bottom: -14px; left: 8px; color: var(--ink); }
-
-/* CATÁLOGO + CARDS 3D 60FPS */
-.catalog { max-width: 1120px; margin: 0 auto; padding: 8px 20px 40px; }
+/* CATÁLOGO + CARDS 3D COM SPOTLIGHT DE MOUSE */
+.catalog { max-width: 1140px; margin: 0 auto; padding: 16px 20px 40px; }
 .catalog-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 22px; }
 .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; }
-.f-btn { border: 1px solid var(--line); background: #fff; color: var(--ink-soft); padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
-.f-btn:hover { color: var(--ink); border-color: rgba(255, 85, 38, 0.4); }
+.f-btn { border: 1px solid var(--line); background: rgba(255, 255, 255, 0.85); color: var(--ink-soft); padding: 9px 16px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.18s ease; }
+.f-btn:hover { border-color: var(--accent); color: var(--ink); }
 .f-btn.active { background: var(--ink); color: #fff; border-color: transparent; }
 .sort-clean { height: 38px; border-radius: 999px; border: 1px solid var(--line); background: #fff; padding: 0 14px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
 
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr)); gap: 20px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(256px, 1fr)); gap: 20px; }
 
-.flip-scene { perspective: 1300px; height: 362px; }
+.flip-scene { perspective: 1300px; height: 366px; }
 .flip-card {
   position: relative;
   width: 100%;
@@ -265,28 +365,40 @@ body {
   -webkit-backface-visibility: hidden;
   transform: translateZ(0);
   background: #FFFFFF;
-  border: 1px solid rgba(23, 19, 17, 0.07);
-  box-shadow: 0 14px 32px -20px rgba(23, 19, 17, 0.16);
+  border: 1px solid rgba(20, 17, 16, 0.08);
+  box-shadow: 0 14px 34px -20px rgba(20, 17, 16, 0.18);
   overflow: hidden;
   display: flex;
   flex-direction: column;
 }
-.face-front .thumb { position: relative; height: 224px; overflow: hidden; background: #F5EFEA; cursor: pointer; }
-.face-front .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
-.flip-scene:hover .face-front .thumb img { transform: scale(1.04); }
-.card-top-btns { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; }
-.mini-circle { width: 34px; height: 34px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.94); display: grid; place-items: center; font-size: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); transition: transform 0.16s ease; }
-.mini-circle:hover { transform: scale(1.1); }
-.mini-circle.fav-on { background: #FFE6DF; color: var(--accent); }
+/* Spotlight especular suave seguindo o mouse em cada card! */
+.face-front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 50%), rgba(217, 76, 49, 0.11), transparent 65%);
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+.face-front:hover::after { opacity: 1; }
+
+.face-front .thumb { position: relative; height: 224px; overflow: hidden; background: #EFE6DC; cursor: pointer; }
+.face-front .thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.45s cubic-bezier(0.2, 0.85, 0.25, 1); }
+.flip-scene:hover .face-front .thumb img { transform: scale(1.06); }
+.card-top-btns { position: absolute; top: 10px; right: 10px; display: flex; gap: 6px; z-index: 2; }
+.mini-circle { width: 34px; height: 34px; border-radius: 999px; border: 0; background: rgba(255, 255, 255, 0.94); display: grid; place-items: center; font-size: 14px; cursor: pointer; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); transition: transform 0.16s ease; }
+.mini-circle:hover { transform: scale(1.12); }
+.mini-circle.fav-on { background: #FDE5DC; color: var(--accent); }
 .front-meta { padding: 14px 16px 16px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
 .front-cat { font-size: 10.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
 .front-title { font-size: 15px; font-weight: 700; line-height: 1.28; margin-top: 3px; color: var(--ink); cursor: pointer; }
 .front-row { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; }
 .front-price { font-family: "Space Grotesk", sans-serif; font-size: 20px; font-weight: 700; }
 .add-round { width: 38px; height: 38px; border-radius: 999px; border: 0; background: var(--ink); color: #fff; font-size: 20px; cursor: pointer; transition: background 0.18s ease, transform 0.16s ease; }
-.add-round:hover { background: var(--accent); transform: scale(1.07); }
+.add-round:hover { background: var(--accent); transform: scale(1.09); }
 
-.face-back { transform: rotateY(180deg) translateZ(0); padding: 20px; background: #1A1512; color: #FFF8F3; justify-content: space-between; }
+.face-back { transform: rotateY(180deg) translateZ(0); padding: 20px; background: #161311; color: #FFF8F3; justify-content: space-between; }
 .back-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 .back-head h4 { font-size: 16px; font-weight: 700; }
 .back-specs { list-style: none; display: grid; gap: 8px; font-size: 12.5px; color: #E5D4C8; margin: 10px 0; }
@@ -296,53 +408,53 @@ body {
 .v-pill.active { background: var(--accent); border-color: var(--accent); }
 .back-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
 
-/* PÁGINA DO PRODUTO */
+/* EMPTY STATE ESCURO (REEL 3) */
+.empty-dark {
+  max-width: 440px;
+  margin: 40px auto;
+  padding: 28px 24px;
+  border-radius: 22px;
+  background: #141416;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-align: center;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+}
+.empty-dark[hidden] { display: none; }
+.empty-dark p { color: #9CA3AF; font-size: 13.5px; }
+.empty-pixel-badge { font-family: "Space Grotesk", monospace; font-size: 11px; letter-spacing: 0.14em; color: #FACC15; background: rgba(250, 204, 21, 0.12); padding: 4px 10px; border-radius: 999px; }
+
+/* PÁGINAS PRODUTO, CHECKOUT E AJUDA */
+.editorial-sub { font-family: "Instrument Serif", Georgia, serif; font-size: clamp(32px, 4.4vw, 48px); font-weight: 400; line-height: 1.05; }
+.editorial-sub em { font-style: italic; color: var(--accent); }
 .back-link { border: 0; background: transparent; color: var(--ink-soft); font-weight: 700; font-size: 14px; cursor: pointer; margin-bottom: 18px; display: inline-flex; align-items: center; gap: 6px; }
 .back-link:hover { color: var(--accent); }
-.prod-detail {
-  background: #fff;
-  border-radius: 28px;
-  border: 1px solid var(--line);
-  padding: 28px;
-  display: grid;
-  grid-template-columns: 1fr 1.05fr;
-  gap: 32px;
-  box-shadow: 0 22px 54px -26px rgba(23, 19, 17, 0.15);
-}
+.prod-detail { background: #fff; border-radius: 28px; border: 1px solid var(--line); padding: 28px; display: grid; grid-template-columns: 1fr 1.05fr; gap: 32px; box-shadow: 0 22px 54px -26px rgba(20, 17, 16, 0.16); }
 .prod-detail img { width: 100%; height: 420px; object-fit: cover; border-radius: 20px; }
-.prod-info h2 { font-family: "Space Grotesk", sans-serif; font-size: 30px; line-height: 1.12; margin: 6px 0 10px; }
-.prod-price-big { font-family: "Space Grotesk", sans-serif; font-size: 34px; font-weight: 700; color: var(--ink); margin: 12px 0; }
+.prod-info h2 { font-family: "Instrument Serif", Georgia, serif; font-size: 40px; font-weight: 400; line-height: 1.05; margin: 6px 0 10px; }
+.prod-price-big { font-family: "Space Grotesk", sans-serif; font-size: 34px; font-weight: 700; color: var(--ink); margin: 10px 0; }
 .prod-specs { list-style: none; display: grid; gap: 8px; margin: 14px 0 18px; font-size: 14px; color: var(--ink-soft); }
 .prod-specs li::before { content: "✓ "; color: var(--mint); font-weight: 800; }
-.cep-box { background: #FAF6F2; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 16px 0; }
+.cep-box { background: #F7EFE5; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 16px 0; }
 .cep-row { display: flex; gap: 8px; margin-top: 8px; }
-.cep-row input, .form-2col input, .api-row input, .api-row select, #feedbackForm input, #feedbackForm textarea {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 10px 13px;
-  font-size: 13.5px;
-  background: #fff;
-  color: var(--ink);
-  outline: none;
-  font-family: inherit;
-}
+.cep-row input, .form-2col input, .api-row input, .api-row select, #feedbackForm input, #feedbackForm textarea { border: 1px solid var(--line); border-radius: 12px; padding: 10px 13px; font-size: 13.5px; background: #fff; color: var(--ink); outline: none; font-family: inherit; }
 .cep-row input { flex: 1; }
 .cep-result { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 13px; }
 .cep-result[hidden] { display: none; }
 
-/* CHECKOUT & AJUDA */
 .checkout-head { margin-bottom: 20px; }
-.checkout-head h2 { font-family: "Space Grotesk", sans-serif; font-size: 30px; }
 .checkout-grid { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start; }
 .checkout-left { display: grid; gap: 18px; }
-.panel-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: 0 14px 36px -24px rgba(23, 19, 17, 0.14); }
+.panel-card { background: #fff; border: 1px solid var(--line); border-radius: 24px; padding: 22px; box-shadow: 0 14px 36px -24px rgba(20, 17, 16, 0.14); }
 .panel-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .form-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.wait-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #FFF2EA; color: var(--accent); }
+.wait-badge { font-size: 11px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: #FDECE4; color: var(--accent); }
 .pay-options { display: grid; gap: 8px; }
 .pay-opt { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; cursor: pointer; font-size: 13.5px; }
 .pay-opt small { color: var(--ink-soft); margin-left: auto; }
-.wait-note { margin-top: 12px; padding: 11px 14px; border-radius: 12px; background: #FAF6F2; font-size: 12.5px; color: var(--ink-soft); }
+.wait-note { margin-top: 12px; padding: 11px 14px; border-radius: 12px; background: #F7EFE5; font-size: 12.5px; color: var(--ink-soft); }
 .sticky-summary { position: sticky; top: 82px; }
 .sum-lines { display: grid; gap: 8px; font-size: 14px; color: var(--ink-soft); }
 .sum-lines > div { display: flex; justify-content: space-between; }
@@ -351,18 +463,17 @@ body {
 .success-box { margin-top: 14px; padding: 14px; border-radius: 14px; background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; font-size: 13.5px; }
 .success-box[hidden] { display: none; }
 
-/* AJUDA, WINCY IA & FEEDBACK */
 .help-grid { display: grid; grid-template-columns: 1.25fr 0.95fr; gap: 20px; align-items: start; }
 .ai-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
-.api-config { background: #FAF6F2; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
+.api-config { background: #F7EFE5; border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-bottom: 12px; }
 .api-config[hidden] { display: none; }
 .api-row { display: grid; grid-template-columns: 1fr 1.2fr auto; gap: 8px; }
-.help-chat { background: #FAF8F6; border: 1px solid var(--line); border-radius: 16px; padding: 14px; height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+.help-chat { background: #FAF7F3; border: 1px solid var(--line); border-radius: 16px; padding: 14px; height: 290px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .chat-bubble { padding: 10px 14px; border-radius: 16px; font-size: 13.5px; line-height: 1.5; max-width: 88%; }
 .chat-bubble.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
 .chat-bubble.user { background: var(--ink); color: #fff; align-self: flex-end; }
 .help-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
-.help-chips button { border: 1px solid var(--line); background: #FFF5EE; color: var(--accent); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
+.help-chips button { border: 1px solid var(--line); background: #FDECE4; color: var(--accent); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 999px; cursor: pointer; }
 .help-form { display: flex; gap: 8px; }
 .help-form input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-size: 13.5px; outline: none; }
 
@@ -370,35 +481,21 @@ body {
 .stars button { border: 0; background: transparent; font-size: 24px; color: #D6CEC7; cursor: pointer; }
 .stars button.on { color: #F59E0B; }
 .fb-list { margin-top: 12px; display: grid; gap: 8px; }
-.fb-item { padding: 10px 12px; border-radius: 12px; background: #FAF6F2; font-size: 13px; }
+.fb-item { padding: 10px 12px; border-radius: 12px; background: #F7EFE5; font-size: 13px; }
 .faq-list details { border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 13.5px; }
 .faq-list summary { font-weight: 700; cursor: pointer; }
 .faq-list p { margin-top: 6px; color: var(--ink-soft); }
 
 /* JANELA FLUTUANTE ARRASTÁVEL */
-.float-window {
-  position: fixed;
-  right: 24px;
-  bottom: 98px;
-  z-index: 70;
-  width: 356px;
-  max-width: calc(100vw - 24px);
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.96);
-  border: 1px solid rgba(23, 19, 17, 0.09);
-  box-shadow: 0 28px 60px -18px rgba(23, 19, 17, 0.28);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-}
+.float-window { position: fixed; right: 24px; bottom: 98px; z-index: 70; width: 356px; max-width: calc(100vw - 24px); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; }
 .float-window[hidden] { display: none; }
-.fw-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: #FAF4EE; cursor: grab; user-select: none; }
+.fw-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(217, 76, 49, 0.08); cursor: grab; user-select: none; }
 .fw-dots { display: flex; gap: 6px; }
-.fw-dots span { width: 9px; height: 9px; border-radius: 999px; background: rgba(23, 19, 17, 0.2); }
+.fw-dots span { width: 9px; height: 9px; border-radius: 999px; background: rgba(20, 17, 16, 0.2); }
 .fw-dots span:first-child { background: var(--accent); }
 .fw-close { border: 0; background: transparent; font-size: 15px; font-weight: 800; cursor: pointer; color: var(--ink-soft); }
 .fw-body { padding: 14px; max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
-.c-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: #FAF7F4; border: 1px solid var(--line); }
+.c-row { display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 14px; background: rgba(255, 255, 255, 0.88); border: 1px solid var(--line); }
 .c-row img { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; }
 .c-mid { flex: 1; min-width: 0; }
 .c-mid b { display: block; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -412,7 +509,7 @@ body {
 .fw-total { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
 .fw-total strong { font-family: "Space Grotesk", sans-serif; font-size: 20px; }
 
-/* DOCK FLUTUANTE INFERIOR */
+/* DOCK APPLE LIQUID GLASS INFERIOR */
 .dock {
   position: fixed;
   left: 50%;
@@ -422,13 +519,8 @@ body {
   display: flex;
   align-items: center;
   gap: 5px;
-  padding: 7px 10px;
-  border-radius: 26px;
-  background: rgba(23, 19, 17, 0.88);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 22px 48px -14px rgba(23, 19, 17, 0.5);
+  padding: 7px 11px;
+  border-radius: 28px;
 }
 .dock-item {
   position: relative;
@@ -440,121 +532,155 @@ body {
   min-width: 54px;
   height: 50px;
   padding: 0 9px;
-  border-radius: 17px;
+  border-radius: 18px;
   border: 0;
   background: transparent;
-  color: rgba(255, 248, 243, 0.78);
+  color: rgba(255, 248, 243, 0.8);
   cursor: pointer;
-  transition: transform 0.2s cubic-bezier(0.2, 0.85, 0.25, 1), background 0.18s ease, color 0.18s ease;
+  transition: transform 0.22s cubic-bezier(0.2, 0.85, 0.25, 1), background 0.18s ease, color 0.18s ease;
 }
-.dock-item:hover { transform: translateY(-6px) scale(1.1); background: rgba(255, 255, 255, 0.14); color: #fff; }
-.dock-item.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; }
+.dock-item:hover { transform: translateY(-7px) scale(1.12); background: rgba(255, 255, 255, 0.16); color: #fff; }
+.dock-item.active { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; box-shadow: 0 8px 20px -6px rgba(217, 76, 49, 0.75); }
 .dock-ico { font-size: 17px; line-height: 1; }
 .dock-lbl { font-size: 10px; font-weight: 700; }
-.dock-sep { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.15); margin: 0 2px; }
+.dock-sep { width: 1px; height: 26px; background: rgba(255, 255, 255, 0.16); margin: 0 2px; }
 .dock-badge { position: absolute; top: 4px; right: 5px; min-width: 16px; height: 16px; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 10px; font-weight: 800; display: grid; place-items: center; padding: 0 4px; }
 .dock-badge.accent { background: var(--accent); }
 
-.toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 95; background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; }
-.empty { text-align: center; padding: 48px 16px; display: grid; gap: 12px; justify-items: center; }
-.empty[hidden] { display: none; }
+.toast { position: fixed; top: 76px; left: 50%; transform: translateX(-50%); z-index: 95; background: #141110; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 700; }
 
-@media (max-width: 900px) {
-  .hero, .prod-detail, .checkout-grid, .help-grid { grid-template-columns: 1fr; }
+@media (max-width: 960px) {
+  .hero-bento, .prod-detail, .checkout-grid, .help-grid { grid-template-columns: 1fr; }
   .api-row, .form-2col { grid-template-columns: 1fr; }
+  .scroll-rail { display: none; }
   .dock { max-width: calc(100vw - 14px); overflow-x: auto; }
 }
 
 </style>
 </head>
-<body data-theme="marfim">
-  <!-- FUNDO TIE-DYE SUAVE & LIMPO -->
-  <div class="mesh-canvas" aria-hidden="true">
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-  </div>
+<body data-theme="terracota">
+  <!-- MOSAICO PIXELADO INTERATIVO + DEGRADÊ QUENTE (INSPIRADO NO REEL 4) -->
+  <canvas id="pixelSkyCanvas" class="pixel-sky" aria-hidden="true"></canvas>
+  <div class="cloud-clearing" aria-hidden="true"></div>
 
-  <!-- BARRA SUPERIOR MINIMALISTA -->
-  <header class="top-nav">
+  <!-- INDICADOR VERTICAL MINIMALISTA DE SCROLL (REEL 4) -->
+  <aside class="scroll-rail" aria-hidden="true">
+    <span class="rail-dot active" id="rail0"></span>
+    <span class="rail-dot" id="rail1"></span>
+    <span class="rail-dot" id="rail2"></span>
+  </aside>
+
+  <!-- TOPBAR APPLE LIQUID GLASS -->
+  <header class="top-nav liquid-glass" id="topNav">
     <a href="#" class="brand" onclick="goPage('home'); return false;" aria-label="Wincy">
       <img src="data:image/png;base64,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" alt="Logo Wincy" class="brand-logo" />
       <span class="brand-name">Wincy</span>
     </a>
 
-    <div class="search-pill">
+    <!-- BUSCA COM MICRO-ESTADO DE DEBOUNCE ANIMADO (REEL 3) -->
+    <div class="search-pill" id="searchBox">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="searchInput" type="search" placeholder="Buscar no catálogo Wincy..." autocomplete="off" />
+      <span class="debounce-tag" id="debounceTag" hidden>buscando...</span>
+      <span class="debounce-bar" id="debounceBar"></span>
     </div>
 
     <div class="top-right">
-      <button class="pill-btn" id="themeCycleBtn" title="Alternar cor do degradê">
+      <button class="pill-btn liquid-chip" id="themeCycleBtn" title="Alternar intensidade da cor">
         <span class="theme-dot"></span>
-        <span id="themeLabel">Marfim</span>
+        <span id="themeLabel">Terracota</span>
+      </button>
+      <button class="cta-black-pill" onclick="goPage('checkout')">
+        <span>Sacola</span>
+        <span class="cta-dot" id="topCartDot">0</span>
       </button>
     </div>
   </header>
 
-  <!-- ==================== PÁGINA 1: VITRINE & CATÁLOGO ==================== -->
+  <!-- ==================== PÁGINA 1: VITRINE EDITORIAL + BENTO CATÁLOGO ==================== -->
   <div class="page active" id="page-home">
     <section class="hero" id="vitrine">
-      <div class="hero-left">
-        <span class="kicker">WINCY · CATÁLOGO 26</span>
-        <h1>
-          Curadoria limpa.<br />
-          <span class="ink-fade">Sem ruído.</span>
+      <div class="hero-center">
+        <span class="kicker">WINCY · COLEÇÃO 26</span>
+
+        <!-- TÍTULO EDITORIAL COM MINIATURA EMBUTIDA QUE REAGE AO SCROLL (REEL 4) -->
+        <h1 class="editorial-title">
+          Objetos que
+          <span class="inline-tile" id="inlineHeroTile" title="Clique para ver o destaque">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80" alt="Destaque Wincy" />
+          </span>
+          elevam<br />
+          <em>o seu dia, sem ruído.</em>
         </h1>
+
         <p class="lead">
-          Dez produtos selecionados com design, qualidade e preço direto — explore, vire os cards em 3D, calcule o frete na hora e finalize com transparência.
+          Curadoria minimalista com 10 produtos reais, cards 3D fluidos, frete calculado por CEP e acabamento em vidro líquido.
         </p>
+
         <div class="hero-actions">
-          <button class="btn-magnetic primary" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">
-            Ver catálogo <span>↓</span>
+          <button class="cta-black-pill lg" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">
+            Explorar catálogo
+            <span class="cta-arrow">↓</span>
           </button>
-          <button class="btn-magnetic ghost" id="flipHeroBtn">
+          <button class="pill-btn liquid-chip lg" id="flipHeroBtn">
             ↻ Virar destaque 3D
           </button>
         </div>
       </div>
 
-      <div class="hero-right" id="heroStage">
-        <div class="hero-flip-wrap" id="heroFlipCard">
-          <div class="hero-face hero-front">
-            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Headphone ANC 48dB" />
-            <div class="hero-caption">
-              <div>
-                <small>DESTAQUE</small>
-                <strong>Headphone ANC 48dB</strong>
+      <!-- TEASING BENTO SHOWCASE (PEEKING CARDS + DESTAQUE 3D 60FPS) -->
+      <div class="hero-bento">
+        <div class="bento-side-card liquid-glass" onclick="openProduct('AE-1005003')">
+          <span class="bento-kicker">SETUP · DESTAQUE</span>
+          <strong>Teclado Mecânico 75%</strong>
+          <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=600&q=80" alt="Teclado Mecânico 75%" />
+          <div class="bento-foot"><span>Gasket Wireless</span><b>R$ 279</b></div>
+        </div>
+
+        <div class="hero-right" id="heroStage">
+          <div class="hero-flip-wrap" id="heroFlipCard">
+            <div class="hero-face hero-front">
+              <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Headphone ANC 48dB" />
+              <div class="hero-caption">
+                <div>
+                  <small>PEÇA CENTRAL · CLIQUE P/ GIRAR</small>
+                  <strong>Headphone ANC 48dB</strong>
+                </div>
+                <span class="price-tag">R$ 249</span>
               </div>
-              <span class="price-tag">R$ 249</span>
             </div>
-          </div>
-          <div class="hero-face hero-back">
-            <span class="kicker">DETALHES</span>
-            <h3>Headphone ANC 48dB</h3>
-            <ul>
-              <li>Cancelamento ativo híbrido 48dB</li>
-              <li>70 horas de bateria · USB-C</li>
-              <li>Bluetooth 5.4 multiponto</li>
-            </ul>
-            <div class="back-foot">
-              <strong>R$ 249,00</strong>
-              <div style="display:flex;gap:8px">
-                <button class="btn-magnetic ghost sm" onclick="openProduct('AE-1005001')">Ver página</button>
-                <button class="btn-magnetic primary sm" onclick="addToCart('AE-1005001')">+ Sacola</button>
+            <div class="hero-face hero-back">
+              <span class="kicker" style="color:#FFB085">ESPECIFICAÇÕES</span>
+              <h3>Headphone ANC 48dB</h3>
+              <ul>
+                <li>Cancelamento ativo híbrido 48dB</li>
+                <li>70 horas de bateria · USB-C</li>
+                <li>Bluetooth 5.4 multiponto</li>
+              </ul>
+              <div class="back-foot">
+                <strong>R$ 249,00</strong>
+                <div style="display:flex;gap:8px">
+                  <button class="pill-btn" onclick="openProduct('AE-1005001')">Ver página</button>
+                  <button class="cta-black-pill" style="background:#D94C31" onclick="addToCart('AE-1005001')">+ Sacola</button>
+                </div>
               </div>
             </div>
           </div>
         </div>
-        <div class="floating-chip chip-a">✦ 10 produtos reais</div>
-        <div class="floating-chip chip-b">↻ Clique para girar em 3D</div>
+
+        <div class="bento-side-card dark-bento" onclick="openProduct('AE-1005002')">
+          <span class="bento-kicker" style="color:#FFB085">WEARABLE · AMOLED</span>
+          <strong>Smartwatch GPS 1.43"</strong>
+          <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&q=80" alt="Smartwatch AMOLED GPS" />
+          <div class="bento-foot"><span>5ATM · 12 dias</span><b>R$ 189,90</b></div>
+        </div>
       </div>
     </section>
 
     <main class="catalog" id="catalogo">
       <div class="catalog-top">
         <div class="filter-bar" id="filterBar">
-          <button class="f-btn active" data-cat="Todos">Todos</button>
+          <button class="f-btn active" data-cat="Todos">Todos (10)</button>
           <button class="f-btn" data-cat="Áudio">Áudio</button>
           <button class="f-btn" data-cat="Setup">Setup</button>
           <button class="f-btn" data-cat="Wearables">Wearables</button>
@@ -568,9 +694,13 @@ body {
       </div>
 
       <div class="grid" id="productGrid"></div>
-      <div class="empty" id="emptyState" hidden>
-        <p>Nenhum produto encontrado para esse filtro.</p>
-        <button class="btn-magnetic primary sm" id="resetBtn">Ver todos</button>
+
+      <!-- EMPTY STATE ESCURO POLIDO (REEL 3 — THE HIDDEN SYSTEM) -->
+      <div class="empty-dark" id="emptyState" hidden>
+        <div class="empty-pixel-badge">00 · VAZIO</div>
+        <h3>Nenhum item encontrado</h3>
+        <p>Tente outro termo na busca ou limpe o filtro ativo.</p>
+        <button class="cta-black-pill" style="background:#D94C31" id="resetBtn">Mostrar os 10 produtos</button>
       </div>
     </main>
   </div>
@@ -583,17 +713,16 @@ body {
     </div>
   </section>
 
-  <!-- ==================== PÁGINA 3: CHECKOUT COMPLETO (ATÉ FINALIZAÇÃO EM ESPERA) ==================== -->
+  <!-- ==================== PÁGINA 3: CHECKOUT COMPLETO (PAGAMENTO EM ESPERA) ==================== -->
   <section class="page" id="page-checkout">
     <div class="container">
       <button class="back-link" onclick="goPage('home')">← Continuar explorando</button>
       <div class="checkout-head">
         <span class="kicker">FINALIZAÇÃO WINCY</span>
-        <h2>Revise seu pedido e calcule o frete</h2>
+        <h2 class="editorial-sub">Revise seu pedido <em>e calcule o frete</em></h2>
       </div>
 
       <div class="checkout-grid">
-        <!-- Coluna Esquerda: Etapas -->
         <div class="checkout-left">
           <div class="panel-card">
             <h3>1. Itens da Sacola</h3>
@@ -604,7 +733,7 @@ body {
             <h3>2. Entrega &amp; Cálculo de Frete por Localidade (CEP)</h3>
             <div class="cep-row">
               <input id="ckCep" type="text" maxlength="9" placeholder="Digite seu CEP (ex.: 72850-000)" />
-              <button class="btn-magnetic primary sm" id="ckCalcCepBtn">Calcular frete</button>
+              <button class="cta-black-pill" id="ckCalcCepBtn">Calcular frete</button>
             </div>
             <div class="cep-result" id="ckCepResult" hidden></div>
 
@@ -619,7 +748,7 @@ body {
           <div class="panel-card">
             <h3>3. Pagamento <span class="wait-badge">Em espera · Integração futura</span></h3>
             <div class="pay-options">
-              <label class="pay-opt active"><input type="radio" name="pay" checked /> <b>Pix</b> <small>QR Code será ativado na próxima fase</small></label>
+              <label class="pay-opt"><input type="radio" name="pay" checked /> <b>Pix</b> <small>QR Code será ativado na próxima fase</small></label>
               <label class="pay-opt"><input type="radio" name="pay" /> <b>Cartão de Crédito</b> <small>Até 6x sem juros (gateway em espera)</small></label>
               <label class="pay-opt"><input type="radio" name="pay" /> <b>Boleto</b> <small>Vencimento em 2 dias úteis</small></label>
             </div>
@@ -629,7 +758,6 @@ body {
           </div>
         </div>
 
-        <!-- Coluna Direita: Resumo -->
         <aside class="checkout-right">
           <div class="panel-card sticky-summary">
             <h3>Resumo do Pedido</h3>
@@ -643,7 +771,7 @@ body {
               <div id="ckDiscRow" hidden><span>Desconto (WINCY15)</span><b class="mint" id="ckDiscount">- R$ 0,00</b></div>
               <div class="sum-total"><span>Total</span><strong id="ckTotal">R$ 0,00</strong></div>
             </div>
-            <button class="btn-magnetic primary full" id="ckFinishBtn" style="margin-top:16px">
+            <button class="cta-black-pill full" id="ckFinishBtn" style="margin-top:16px;justify-content:center">
               Finalizar Pedido (Prévia) →
             </button>
             <div id="ckSuccessBox" class="success-box" hidden></div>
@@ -658,62 +786,56 @@ body {
     <div class="container">
       <div class="checkout-head">
         <span class="kicker">CENTRAL DO CLIENTE · WINCY</span>
-        <h2>Ajuda Inteligente &amp; Feedback</h2>
+        <h2 class="editorial-sub">Ajuda Inteligente <em>&amp; Feedback</em></h2>
       </div>
 
       <div class="help-grid">
-        <!-- Assistente de Ajuda Wincy IA (NVIDIA Nemotron / Gemini + Fallback Local) -->
         <div class="panel-card">
           <div class="ai-top">
             <div>
               <h3>✨ Assistente de Ajuda Wincy IA</h3>
-              <small style="color:var(--ink-soft)">Tire dúvidas sobre produtos, frete por região, trocas ou funcionamento do site.</small>
+              <small style="color:var(--ink-soft)">Dúvidas sobre o site, frete por CEP, garantia, cupom ou escolha de produto.</small>
             </div>
             <button class="pill-btn" id="toggleApiConfigBtn">⚙️ Chave IA</button>
           </div>
 
-          <!-- Configuração opcional de Chave NVIDIA Nemotron / Gemini (fica apenas no navegador) -->
           <div class="api-config" id="apiConfigBox" hidden>
             <div class="api-row">
               <select id="aiProvider">
                 <option value="local">Modo Local (Instantâneo · sem chave)</option>
-                <option value="nvidia">NVIDIA API (Nemotron / Llama)</option>
+                <option value="nvidia">NVIDIA API (Nemotron)</option>
                 <option value="gemini">Google Gemini API (Flash)</option>
               </select>
               <input id="aiApiKey" type="password" placeholder="Cole sua chave NVIDIA ou Gemini (salva só no seu navegador)" />
-              <button class="btn-magnetic primary sm" id="saveApiKeyBtn">Salvar</button>
+              <button class="cta-black-pill" id="saveApiKeyBtn">Salvar</button>
             </div>
             <small style="color:var(--ink-soft);display:block;margin-top:6px">
-              Sua chave nunca é enviada para nenhum servidor nosso — fica guardada somente no <code>localStorage</code> local.
+              Sua chave fica salva apenas localmente no <code>localStorage</code> do navegador.
             </small>
           </div>
 
           <div class="help-chat" id="helpChatMsgs">
             <div class="chat-bubble bot">
-              Olá! Sou a assistente de ajuda da <b>Wincy</b>. Posso responder dúvidas sobre <b>frete para sua cidade</b>, <b>garantia</b>, <b>prazos</b>, <b>cupom</b> ou ajudar a escolher um produto do catálogo. Como posso ajudar?
+              Olá! Sou a assistente de ajuda da <b>Wincy</b>. Pergunte sobre <b>frete para sua cidade</b>, <b>cupom</b>, <b>garantia</b> ou peça ajuda para escolher um produto do catálogo.
             </div>
           </div>
 
           <div class="help-chips">
-            <button data-q="Como funciona o frete para minha região?">🚚 Como funciona o frete?</button>
-            <button data-q="Qual o cupom de desconto ativo?">🎟️ Cupom de desconto</button>
-            <button data-q="Como funciona troca e garantia?">🛡️ Garantia e trocas</button>
-            <button data-q="Me indique o melhor produto até 200 reais">💡 Indicação até R$ 200</button>
+            <button data-q="Como funciona o frete para minha região?">🚚 Frete por CEP</button>
+            <button data-q="Qual o cupom de desconto ativo?">🎟️ Cupom</button>
+            <button data-q="Como funciona troca e garantia?">🛡️ Garantia</button>
+            <button data-q="Me indique o melhor produto até 200 reais">💡 Até R$ 200</button>
           </div>
 
           <form class="help-form" id="helpChatForm">
-            <input id="helpChatInput" type="text" placeholder="Digite sua dúvida sobre o site ou produtos..." autocomplete="off" />
-            <button type="submit" class="btn-magnetic primary sm">Enviar</button>
+            <input id="helpChatInput" type="text" placeholder="Digite sua dúvida sobre o site..." autocomplete="off" />
+            <button type="submit" class="cta-black-pill">Enviar</button>
           </form>
         </div>
 
-        <!-- Feedback do Cliente + FAQ -->
         <div style="display:grid;gap:18px;align-content:start">
           <div class="panel-card">
-            <h3>💬 Envie seu Feedback</h3>
-            <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:12px">
-              O que você achou da experiência na Wincy? Sua opinião melhora o catálogo.
-            </p>
+            <h3>💬 Feedback do Cliente</h3>
             <div class="stars" id="starRating">
               <button type="button" data-star="1">★</button>
               <button type="button" data-star="2">★</button>
@@ -723,8 +845,8 @@ body {
             </div>
             <form id="feedbackForm" style="display:grid;gap:10px;margin-top:10px">
               <input id="fbName" type="text" placeholder="Seu nome (opcional)" />
-              <textarea id="fbText" rows="3" placeholder="Conte o que curtiu ou o que podemos melhorar..." required></textarea>
-              <button type="submit" class="btn-magnetic primary sm">Enviar feedback</button>
+              <textarea id="fbText" rows="3" placeholder="O que achou do site ou o que podemos melhorar?" required></textarea>
+              <button type="submit" class="cta-black-pill">Enviar feedback</button>
             </form>
             <div id="fbList" class="fb-list"></div>
           </div>
@@ -732,9 +854,8 @@ body {
           <div class="panel-card">
             <h3>❓ Perguntas Rápidas</h3>
             <div class="faq-list">
-              <details><summary>Como funciona o cálculo de frete?</summary><p>Digite seu CEP na página do produto ou na finalização. Consultamos sua cidade/UF automaticamente e calculamos prazo e valor por região (grátis acima de R$ 199).</p></details>
-              <details><summary>Quando o pagamento real (Pix/Cartão) será liberado?</summary><p>Esta é a prévia interativa completa do fluxo. O gateway de pagamento será conectado na próxima etapa do projeto.</p></details>
-              <details><summary>Como virar os cards em 3D?</summary><p>Clique no botão <b>↻</b> no canto superior direito de qualquer produto (ou no card de destaque do topo) para girar suavemente e ver especificações e variantes.</p></details>
+              <details><summary>Como funciona o cálculo de frete?</summary><p>Digite seu CEP na página do produto ou na finalização. Consultamos cidade/UF automaticamente e calculamos prazo e valor (grátis acima de R$ 199).</p></details>
+              <details><summary>Quando o pagamento real (Pix/Cartão) entra?</summary><p>Esta é a prévia completa do fluxo de compra. O gateway real será conectado na etapa final.</p></details>
             </div>
           </div>
         </div>
@@ -743,7 +864,7 @@ body {
   </section>
 
   <!-- JANELA FLUTUANTE ARRASTÁVEL DA SACOLA -->
-  <div class="float-window" id="cartWindow" hidden>
+  <div class="float-window liquid-glass" id="cartWindow" hidden>
     <div class="fw-bar" id="cartDragHandle">
       <div class="fw-dots"><span></span><span></span><span></span></div>
       <strong>Sacola Wincy</strong>
@@ -755,12 +876,12 @@ body {
         <span>Subtotal</span>
         <strong id="cartTotal">R$ 0,00</strong>
       </div>
-      <button class="btn-magnetic primary full" id="goCheckoutFromDrawer">Ir para Finalização →</button>
+      <button class="cta-black-pill full" style="justify-content:center" id="goCheckoutFromDrawer">Ir para Finalização →</button>
     </div>
   </div>
 
-  <!-- DOCK FLUTUANTE INFERIOR (BARRA DE TAREFAS) -->
-  <nav class="dock" aria-label="Barra de tarefas Wincy">
+  <!-- DOCK FLUTUANTE INFERIOR — APPLE LIQUID GLASS REAL (REEL 1) -->
+  <nav class="dock liquid-glass-dark" id="liquidDock" aria-label="Barra de tarefas Wincy">
     <button class="dock-item active" data-dock="home">
       <span class="dock-ico">✦</span><span class="dock-lbl">Vitrine</span>
     </button>
@@ -803,7 +924,6 @@ const PRODUCTS = [
   { id: "AE-1005010", title: "Luminária LED Monitor", category: "Criadores", price: 119.0, image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=85", variants: ["Alumínio", "RGB Traseiro"], specs: ["Luz assimétrica sem reflexo", "Controle giratório sem fio", "Índice de cor CRI > 95"] }
 ];
 
-// Tabela realista de frete e prazo por UF do Brasil (Frete Grátis acima de R$ 199)
 const FRETE_POR_UF = {
   SP: [14.9, "4–6 dias úteis"], RJ: [16.9, "5–7 dias úteis"], MG: [16.9, "5–7 dias úteis"], ES: [17.9, "5–8 dias úteis"],
   DF: [18.9, "5–8 dias úteis"], GO: [18.9, "5–8 dias úteis"], MS: [19.9, "6–9 dias úteis"], MT: [21.9, "6–10 dias úteis"],
@@ -815,9 +935,9 @@ const FRETE_POR_UF = {
 };
 
 const THEMES = [
-  { id: "marfim", label: "Marfim" },
+  { id: "terracota", label: "Terracota" },
   { id: "solar", label: "Solar" },
-  { id: "pessego", label: "Pêssego" }
+  { id: "marfim", label: "Marfim" }
 ];
 
 let state = {
@@ -828,11 +948,11 @@ let state = {
   onlyFavs: false,
   themeIdx: 0,
   selectedVar: {},
-  shipping: null, // { cep, cidade, uf, rua, valor, prazo }
-  favs: JSON.parse(localStorage.getItem("wincy_v3_favs") || "[]"),
-  cart: JSON.parse(localStorage.getItem("wincy_v3_cart") || "[]"),
-  coupon: localStorage.getItem("wincy_v3_coupon") || "",
-  feedbacks: JSON.parse(localStorage.getItem("wincy_v3_fb") || "[]"),
+  shipping: null,
+  favs: JSON.parse(localStorage.getItem("wincy_v4_favs") || "[]"),
+  cart: JSON.parse(localStorage.getItem("wincy_v4_cart") || "[]"),
+  coupon: localStorage.getItem("wincy_v4_coupon") || "",
+  feedbacks: JSON.parse(localStorage.getItem("wincy_v4_fb") || "[]"),
   fbStars: 5,
   aiProvider: localStorage.getItem("wincy_ai_provider") || "local",
   aiKey: localStorage.getItem("wincy_ai_key") || ""
@@ -845,15 +965,85 @@ function toast(msg) {
   el.textContent = msg;
   el.hidden = false;
   clearTimeout(window.__t);
-  window.__t = setTimeout(() => { el.hidden = true; }, 2400);
+  window.__t = setTimeout(() => { el.hidden = true; }, 2300);
 }
 
 function persist() {
-  localStorage.setItem("wincy_v3_favs", JSON.stringify(state.favs));
-  localStorage.setItem("wincy_v3_cart", JSON.stringify(state.cart));
-  localStorage.setItem("wincy_v3_coupon", state.coupon);
-  localStorage.setItem("wincy_v3_fb", JSON.stringify(state.feedbacks));
+  localStorage.setItem("wincy_v4_favs", JSON.stringify(state.favs));
+  localStorage.setItem("wincy_v4_cart", JSON.stringify(state.cart));
+  localStorage.setItem("wincy_v4_coupon", state.coupon);
+  localStorage.setItem("wincy_v4_fb", JSON.stringify(state.feedbacks));
 }
+
+// ==================== MOSAICO PIXELADO INTERATIVO (REEL 4) ====================
+(function initPixelSky() {
+  const canvas = document.getElementById("pixelSkyCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const CELL = 34;
+  let cols = 0, rows = 0, mouseX = -999, mouseY = -999;
+  const palette = ["#E59A76", "#F0B999", "#F5D2B8", "#E3845E", "#F8E5D3", "#D94C31"];
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    cols = Math.ceil(canvas.width / CELL);
+    rows = Math.ceil(canvas.height / CELL);
+    draw();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const maxY = Math.min(rows, Math.ceil((window.innerHeight * 0.72) / CELL));
+    for (let r = 0; r < maxY; r++) {
+      const fade = 1 - r / maxY;
+      for (let c = 0; c < cols; c++) {
+        const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
+        const frac = hash - Math.floor(hash);
+        if (frac < 0.38) continue;
+        const x = c * CELL;
+        const y = r * CELL;
+        const dist = Math.hypot(x + CELL / 2 - mouseX, y + CELL / 2 - mouseY);
+        const boost = dist < 130 ? (1 - dist / 130) * 0.45 : 0;
+        ctx.fillStyle = palette[Math.floor(frac * palette.length) % palette.length];
+        ctx.globalAlpha = Math.min(0.62, fade * (0.14 + frac * 0.22) + boost);
+        ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  window.addEventListener("resize", resize);
+  window.addEventListener("mousemove", (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    requestAnimationFrame(draw);
+  }, { passive: true });
+  resize();
+})();
+
+// ==================== REFLEXO ESPECULAR LIQUID GLASS + SCROLL MORPH ====================
+document.addEventListener("mousemove", (e) => {
+  document.querySelectorAll(".liquid-glass, .face-front").forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (e.clientX >= r.left - 40 && e.clientX <= r.right + 40 && e.clientY >= r.top - 40 && e.clientY <= r.bottom + 40) {
+      el.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    }
+  });
+}, { passive: true });
+
+window.addEventListener("scroll", () => {
+  const y = window.scrollY;
+  const tile = document.getElementById("inlineHeroTile");
+  if (tile) {
+    const sc = 1 + Math.min(0.18, y / 1200);
+    tile.style.transform = `scale(${sc})`;
+  }
+  const dots = [document.getElementById("rail0"), document.getElementById("rail1"), document.getElementById("rail2")];
+  const idx = y < 280 ? 0 : y < 950 ? 1 : 2;
+  dots.forEach((d, i) => d?.classList.toggle("active", i === idx));
+}, { passive: true });
 
 function goPage(name) {
   state.page = name;
@@ -928,8 +1118,8 @@ function renderGrid() {
               ${p.variants.map((v) => `<button class="v-pill ${v === activeVar ? "active" : ""}" onclick="pickVar('${p.id}','${v}', this)">${v}</button>`).join("")}
             </div>
             <div class="back-actions">
-              <button class="btn-magnetic ghost sm" onclick="openProduct('${p.id}')">Detalhes</button>
-              <button class="btn-magnetic primary sm" onclick="addToCart('${p.id}')">+ Sacola</button>
+              <button class="pill-btn" onclick="openProduct('${p.id}')">Detalhes</button>
+              <button class="cta-black-pill" style="background:#D94C31" onclick="addToCart('${p.id}')">+ Sacola</button>
             </div>
           </div>
         </div>
@@ -957,30 +1147,24 @@ function openProduct(id) {
       <h2>${p.title}</h2>
       <div class="prod-price-big">${brl(p.price)}</div>
       <div style="font-size:13px;color:var(--ink-soft)">ou 6x de ${brl(p.price / 6)} sem juros · Frete Grátis acima de R$ 199</div>
-
       <div style="margin-top:16px;font-size:12.5px;font-weight:700;color:var(--ink-soft)">Variante:</div>
       <div class="var-pills" style="margin-top:8px">
         ${p.variants.map((v) => `<button class="f-btn ${v === activeVar ? "active" : ""}" onclick="state.selectedVar['${p.id}']='${v}'; openProduct('${p.id}')">${v}</button>`).join("")}
       </div>
-
-      <ul class="prod-specs">
-        ${p.specs.map((s) => `<li>${s}</li>`).join("")}
-      </ul>
-
+      <ul class="prod-specs">${p.specs.map((s) => `<li>${s}</li>`).join("")}</ul>
       <div class="cep-box">
         <strong style="font-size:13.5px">🚚 Calcular frete para sua localidade</strong>
         <div class="cep-row">
           <input id="prodCepInput" type="text" maxlength="9" placeholder="CEP (ex.: 72850-000)" value="${state.shipping?.cep || ""}" />
-          <button class="btn-magnetic primary sm" onclick="calcularFreteCEP('prodCepInput','prodCepRes', ${p.price})">Calcular</button>
+          <button class="cta-black-pill" onclick="calcularFreteCEP('prodCepInput','prodCepRes', ${p.price})">Calcular</button>
         </div>
         <div class="cep-result" id="prodCepRes" ${state.shipping ? "" : "hidden"}>
           ${state.shipping ? formatFreteMsg(state.shipping, p.price) : ""}
         </div>
       </div>
-
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <button class="btn-magnetic primary" style="flex:1" onclick="addToCart('${p.id}'); goPage('checkout')">Comprar agora →</button>
-        <button class="btn-magnetic ghost" onclick="addToCart('${p.id}')">+ Adicionar à sacola</button>
+        <button class="cta-black-pill lg" style="flex:1;justify-content:center" onclick="addToCart('${p.id}'); goPage('checkout')">Comprar agora →</button>
+        <button class="pill-btn lg" onclick="addToCart('${p.id}')">+ Sacola</button>
       </div>
     </div>
   `;
@@ -989,16 +1173,13 @@ function openProduct(id) {
 
 function formatFreteMsg(sh, baseSubtotal) {
   const gratis = baseSubtotal >= 199;
-  return `<b>${sh.cidade} - ${sh.uf}</b>${sh.rua ? ` (${sh.rua})` : ""} · Prazo estimado: <b>${sh.prazo}</b> · Frete: <b>${gratis ? "GRÁTIS 🎉" : brl(sh.valor)}</b>`;
+  return `<b>${sh.cidade} - ${sh.uf}</b>${sh.rua ? ` (${sh.rua})` : ""} · Prazo: <b>${sh.prazo}</b> · Frete: <b>${gratis ? "GRÁTIS 🎉" : brl(sh.valor)}</b>`;
 }
 
 async function calcularFreteCEP(inputId, resultId, subtotalRef) {
   const raw = (document.getElementById(inputId)?.value || "").replace(/\D/g, "");
   const resBox = document.getElementById(resultId);
-  if (raw.length !== 8) {
-    toast("Digite um CEP válido com 8 números");
-    return;
-  }
+  if (raw.length !== 8) return toast("Digite um CEP com 8 números");
   resBox.hidden = false;
   resBox.textContent = "Consultando localidade...";
   try {
@@ -1008,8 +1189,7 @@ async function calcularFreteCEP(inputId, resultId, subtotalRef) {
     const uf = data.uf || "DF";
     const [valor, prazo] = FRETE_POR_UF[uf] || [22.9, "7–10 dias úteis"];
     state.shipping = { cep: data.cep, cidade: data.localidade, uf, rua: data.logradouro || data.bairro || "", valor, prazo };
-    const sub = subtotalRef ?? getCartSubtotal();
-    resBox.innerHTML = formatFreteMsg(state.shipping, sub);
+    resBox.innerHTML = formatFreteMsg(state.shipping, subtotalRef ?? getCartSubtotal());
     if (document.getElementById("ckCidade")) {
       document.getElementById("ckCidade").value = `${data.localidade} - ${uf}`;
       if (data.logradouro) document.getElementById("ckRua").value = data.logradouro;
@@ -1017,7 +1197,7 @@ async function calcularFreteCEP(inputId, resultId, subtotalRef) {
     }
     if (state.page === "checkout") renderCheckout();
   } catch {
-    resBox.innerHTML = "Não foi possível consultar esse CEP agora. Tente outro CEP brasileiro (8 dígitos).";
+    resBox.innerHTML = "CEP não localizado agora. Tente outro CEP brasileiro (8 dígitos).";
   }
 }
 
@@ -1025,13 +1205,11 @@ async function calcularFreteCEP(inputId, resultId, subtotalRef) {
 function getCartSubtotal() {
   return state.cart.reduce((a, c) => a + (PRODUCTS.find((x) => x.id === c.id)?.price || 0) * c.qty, 0);
 }
-
 function toggleFav(id) {
   if (state.favs.includes(id)) { state.favs = state.favs.filter((x) => x !== id); toast("Removido dos salvos"); }
   else { state.favs.push(id); toast("♥ Salvo"); }
   persist(); syncBadges(); renderGrid();
 }
-
 function addToCart(id) {
   const p = PRODUCTS.find((x) => x.id === id);
   if (!p) return;
@@ -1042,19 +1220,18 @@ function addToCart(id) {
   persist(); syncBadges(); renderCart();
   toast(`+ ${p.title}`);
 }
-
 function changeQty(idx, delta) {
   state.cart[idx].qty += delta;
   if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
   persist(); syncBadges(); renderCart();
   if (state.page === "checkout") renderCheckout();
 }
-
 function syncBadges() {
+  const q = state.cart.reduce((a, c) => a + c.qty, 0);
   document.getElementById("dockFavCount").textContent = state.favs.length;
-  document.getElementById("dockCartCount").textContent = state.cart.reduce((a, c) => a + c.qty, 0);
+  document.getElementById("dockCartCount").textContent = q;
+  document.getElementById("topCartDot").textContent = q;
 }
-
 function renderCart() {
   const body = document.getElementById("cartItems");
   if (!state.cart.length) {
@@ -1062,17 +1239,11 @@ function renderCart() {
   } else {
     body.innerHTML = state.cart.map((c, idx) => {
       const p = PRODUCTS.find((x) => x.id === c.id);
-      return `
-        <div class="c-row">
-          <img src="${p.image}" alt="${p.title}" />
-          <div class="c-mid"><b>${p.title}</b><div style="font-size:11px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div>
-          <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div>
-        </div>`;
+      return `<div class="c-row"><img src="${p.image}" alt="${p.title}" /><div class="c-mid"><b>${p.title}</b><div style="font-size:11px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div><div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div></div>`;
     }).join("");
   }
   document.getElementById("cartTotal").textContent = brl(getCartSubtotal());
 }
-
 function renderCheckout() {
   const box = document.getElementById("checkoutItems");
   if (!state.cart.length) {
@@ -1080,12 +1251,7 @@ function renderCheckout() {
   } else {
     box.innerHTML = state.cart.map((c, idx) => {
       const p = PRODUCTS.find((x) => x.id === c.id);
-      return `
-        <div class="c-row" style="margin-bottom:8px">
-          <img src="${p.image}" alt="${p.title}" />
-          <div class="c-mid"><b>${p.title}</b><div style="font-size:11.5px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div>
-          <div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div>
-        </div>`;
+      return `<div class="c-row" style="margin-bottom:8px"><img src="${p.image}" alt="${p.title}" /><div class="c-mid"><b>${p.title}</b><div style="font-size:11.5px;color:#78695F">${c.variant}</div><small>${brl(p.price * c.qty)}</small></div><div class="qty"><button onclick="changeQty(${idx},-1)">−</button><span>${c.qty}</span><button onclick="changeQty(${idx},1)">+</button></div></div>`;
     }).join("");
   }
   const sub = getCartSubtotal();
@@ -1094,39 +1260,25 @@ function renderCheckout() {
   document.getElementById("ckSubtotal").textContent = brl(sub);
   document.getElementById("ckDiscRow").hidden = disc <= 0;
   document.getElementById("ckDiscount").textContent = `- ${brl(disc)}`;
-  document.getElementById("ckShipping").textContent = !state.shipping
-    ? "Informe o CEP"
-    : (shipVal === 0 ? `GRÁTIS (${state.shipping.uf})` : `${brl(shipVal)} (${state.shipping.uf})`);
+  document.getElementById("ckShipping").textContent = !state.shipping ? "Informe o CEP" : (shipVal === 0 ? `GRÁTIS (${state.shipping.uf})` : `${brl(shipVal)} (${state.shipping.uf})`);
   document.getElementById("ckTotal").textContent = brl(Math.max(0, sub - disc) + shipVal);
 }
 
-// ==================== AJUDA & WINCY IA (NVIDIA NEMOTRON / GEMINI + LOCAL) ====================
-const SITE_SYSTEM_PROMPT = `Você é a assistente de ajuda oficial do site Wincy (loja/catálogo minimalista).
-Responda SEMPRE em português do Brasil, de forma curta, simpática e direta, focada APENAS em dúvidas do site, frete por região (frete grátis acima de R$ 199, prazo de 4 a 15 dias úteis dependendo do estado), cupom ativo (WINCY15 = 15% OFF), trocas/garantia (30 dias) e os 10 produtos do catálogo: ${PRODUCTS.map(p => `${p.title} (${brl(p.price)})`).join(", ")}.`;
+// ==================== AJUDA & WINCY IA ====================
+const SITE_SYSTEM_PROMPT = `Você é a assistente de ajuda oficial da loja Wincy. Responda em PT-BR curto e simpático, focado apenas em dúvidas do site, frete por CEP (grátis acima de R$ 199), cupom WINCY15 (15% OFF), trocas (30 dias) e os 10 produtos: ${PRODUCTS.map(p => `${p.title} (${brl(p.price)})`).join(", ")}.`;
 
 async function replyHelpAI(userMsg) {
   const low = userMsg.toLowerCase();
-
-  // Se o usuário configurou NVIDIA Nemotron ou Gemini API Key, chama ao vivo!
   if (state.aiProvider === "nvidia" && state.aiKey) {
     try {
       const r = await fetch("https://integrate.api.nvidia.com/v1/chat/completions", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${state.aiKey}` },
-        body: JSON.stringify({
-          model: "nvidia/llama-3.1-nemotron-70b-instruct",
-          messages: [{ role: "system", content: SITE_SYSTEM_PROMPT }, { role: "user", content: userMsg }],
-          max_tokens: 240, temperature: 0.4
-        })
+        body: JSON.stringify({ model: "nvidia/llama-3.1-nemotron-70b-instruct", messages: [{ role: "system", content: SITE_SYSTEM_PROMPT }, { role: "user", content: userMsg }], max_tokens: 240, temperature: 0.4 })
       });
-      if (r.ok) {
-        const j = await r.json();
-        const txt = j.choices?.[0]?.message?.content?.trim();
-        if (txt) return `${txt}<br><small style="opacity:.6">⚡ via NVIDIA Nemotron</small>`;
-      }
+      if (r.ok) { const j = await r.json(); const txt = j.choices?.[0]?.message?.content?.trim(); if (txt) return `${txt}<br><small style="opacity:.6">⚡ via NVIDIA Nemotron</small>`; }
     } catch {}
   }
-
   if (state.aiProvider === "gemini" && state.aiKey) {
     try {
       const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(state.aiKey)}`, {
@@ -1134,32 +1286,16 @@ async function replyHelpAI(userMsg) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ contents: [{ parts: [{ text: `${SITE_SYSTEM_PROMPT}\n\nCliente: ${userMsg}` }] }] })
       });
-      if (r.ok) {
-        const j = await r.json();
-        const txt = j.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
-        if (txt) return `${txt}<br><small style="opacity:.6">✨ via Google Gemini</small>`;
-      }
+      if (r.ok) { const j = await r.json(); const txt = j.candidates?.[0]?.content?.parts?.[0]?.text?.trim(); if (txt) return `${txt}<br><small style="opacity:.6">✨ via Google Gemini</small>`; }
     } catch {}
   }
-
-  // Motor local inteligente de ajuda do site (instantâneo, zero custo)
-  if (low.includes("frete") || low.includes("cep") || low.includes("entrega") || low.includes("prazo")) {
-    return "O frete é calculado na hora pelo seu <b>CEP</b> (Sudeste/Centro-Oeste: 4–8 dias úteis; Sul: 5–9 dias; Nordeste/Norte: 7–15 dias). Acima de <b>R$ 199</b> o frete sai <b>GRÁTIS</b>!";
-  }
-  if (low.includes("cupom") || low.includes("desconto")) {
-    return "O cupom ativo na prévia é o <b>WINCY15</b> — ele dá <b>15% OFF</b> direto na página de finalização!";
-  }
-  if (low.includes("troca") || low.includes("garantia") || low.includes("devol")) {
-    return "Todos os itens do catálogo contam com política de <b>30 dias para troca ou devolução</b> e acompanhamento do pedido por e-mail.";
-  }
+  if (low.includes("frete") || low.includes("cep") || low.includes("prazo")) return "O frete é calculado na hora pelo seu <b>CEP</b> (4 a 15 dias úteis conforme o estado). Acima de <b>R$ 199</b> é <b>GRÁTIS</b>!";
+  if (low.includes("cupom") || low.includes("desconto")) return "Use o cupom <b>WINCY15</b> na finalização para ganhar <b>15% OFF</b>.";
+  if (low.includes("troca") || low.includes("garantia")) return "Você tem <b>30 dias de garantia e troca facilitada</b> em todos os produtos do catálogo.";
   if (low.includes("200") || low.includes("barato") || low.includes("indic")) {
-    const cheap = PRODUCTS.filter((p) => p.price <= 200).map((p) => `• <b>${p.title}</b> (${brl(p.price)})`).join("<br>");
-    return `Ótimas opções até R$ 200 no catálogo:<br>${cheap}`;
+    return `Opções até R$ 200:<br>${PRODUCTS.filter((p) => p.price <= 200).map((p) => `• <b>${p.title}</b> (${brl(p.price)})`).join("<br>")}`;
   }
-  if (low.includes("pag") || low.includes("pix") || low.includes("cart")) {
-    return "Na página de <b>Pedido</b> você já consegue testar o fluxo completo (sacola, CEP e resumo). A etapa final de pagamento real (Pix/Cartão) está em espera para integração.";
-  }
-  return "Posso te ajudar com <b>cálculo de frete por CEP</b>, <b>cupom WINCY15</b>, <b>garantia/trocas</b> ou <b>recomendar produtos</b> do catálogo Wincy. Se quiser respostas com IA generativa, clique em <b>⚙️ Chave IA</b> acima e conecte sua chave NVIDIA ou Gemini!";
+  return "Posso ajudar com <b>frete por CEP</b>, <b>cupom WINCY15</b>, <b>garantia</b> ou <b>recomendações</b>. Clique em <b>⚙️ Chave IA</b> acima se quiser ativar NVIDIA Nemotron ou Gemini!";
 }
 
 async function sendHelpMessage(text) {
@@ -1172,31 +1308,46 @@ async function sendHelpMessage(text) {
   thinking.textContent = "Pensando...";
   chat.appendChild(thinking);
   chat.scrollTop = chat.scrollHeight;
-  const ans = await replyHelpAI(clean);
-  thinking.innerHTML = ans;
+  thinking.innerHTML = await replyHelpAI(clean);
   chat.scrollTop = chat.scrollHeight;
 }
 
 function renderFeedbacks() {
   const list = document.getElementById("fbList");
-  if (!state.feedbacks.length) { list.innerHTML = ""; return; }
-  list.innerHTML = state.feedbacks.slice(0, 4).map((f) => `
-    <div class="fb-item"><b>${f.name || "Visitante"}</b> · ${"★".repeat(f.stars)}<div style="margin-top:3px;color:var(--ink-soft)">${f.text}</div></div>
-  `).join("");
+  list.innerHTML = state.feedbacks.slice(0, 4).map((f) => `<div class="fb-item"><b>${f.name || "Visitante"}</b> · ${"★".repeat(f.stars)}<div style="margin-top:3px;color:var(--ink-soft)">${f.text}</div></div>`).join("");
 }
 
-// ==================== EVENTOS & INTERAÇÕES ====================
+// ==================== EVENTOS ====================
 function cycleTheme() {
   state.themeIdx = (state.themeIdx + 1) % THEMES.length;
   const t = THEMES[state.themeIdx];
   document.body.dataset.theme = t.id;
   document.getElementById("themeLabel").textContent = t.label;
-  toast(`Cor: ${t.label}`);
+  toast(`Paleta: ${t.label}`);
 }
 
 const heroCard = document.getElementById("heroFlipCard");
 heroCard.onclick = (e) => { if (!e.target.closest("button")) heroCard.classList.toggle("flipped"); };
 document.getElementById("flipHeroBtn").onclick = () => heroCard.classList.toggle("flipped");
+document.getElementById("inlineHeroTile").onclick = () => openProduct("AE-1005001");
+
+// Debounce animado na busca (Reel 3 — The Hidden System!)
+let searchTimer = null;
+const searchBox = document.getElementById("searchBox");
+const debounceTag = document.getElementById("debounceTag");
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  const val = e.target.value;
+  searchBox.classList.add("typing");
+  debounceTag.hidden = !val.trim();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchBox.classList.remove("typing");
+    debounceTag.hidden = true;
+    state.search = val;
+    if (state.page !== "home") goPage("home");
+    renderGrid();
+  }, 260);
+});
 
 // Arrastar janela flutuante da sacola
 const cartWin = document.getElementById("cartWindow");
@@ -1217,24 +1368,22 @@ window.addEventListener("mousemove", (e) => {
 });
 window.addEventListener("mouseup", () => { dragging = false; });
 
-// Dock Inferior
 document.querySelectorAll(".dock-item").forEach((item) => {
   item.onclick = () => {
     const a = item.dataset.dock;
-    if (a === "home") { goPage("home"); }
+    if (a === "home") goPage("home");
     else if (a === "catalogo") { state.onlyFavs = false; renderGrid(); goPage("home"); setTimeout(() => document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" }), 60); }
     else if (a === "salvos") { state.onlyFavs = !state.onlyFavs; renderGrid(); goPage("home"); setTimeout(() => document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" }), 60); toast(state.onlyFavs ? "Mostrando salvos" : "Mostrando todos"); }
     else if (a === "sacola") { renderCart(); cartWin.hidden = !cartWin.hidden; }
     else if (a === "checkout") { cartWin.hidden = true; goPage("checkout"); }
     else if (a === "help") { cartWin.hidden = true; goPage("help"); }
-    else if (a === "tema") { cycleTheme(); }
+    else if (a === "tema") cycleTheme();
   };
 });
 
 document.getElementById("themeCycleBtn").onclick = cycleTheme;
 document.getElementById("closeCartBtn").onclick = () => { cartWin.hidden = true; };
 document.getElementById("goCheckoutFromDrawer").onclick = () => { cartWin.hidden = true; goPage("checkout"); };
-document.getElementById("searchInput").addEventListener("input", (e) => { state.search = e.target.value; if (state.page !== "home") goPage("home"); renderGrid(); });
 document.getElementById("sortSelect").onchange = (e) => { state.sort = e.target.value; renderGrid(); };
 document.querySelectorAll(".f-btn").forEach((b) => {
   b.onclick = () => {
@@ -1249,8 +1398,6 @@ document.getElementById("resetBtn").onclick = () => {
   document.querySelectorAll(".f-btn").forEach((x, i) => x.classList.toggle("active", i === 0));
   renderGrid();
 };
-
-// Checkout eventos
 document.getElementById("ckCalcCepBtn").onclick = () => calcularFreteCEP("ckCep", "ckCepResult");
 document.getElementById("ckApplyCouponBtn").onclick = () => {
   const c = document.getElementById("ckCoupon").value.trim().toUpperCase();
@@ -1262,11 +1409,9 @@ document.getElementById("ckFinishBtn").onclick = () => {
   const num = `WCY-${Math.floor(100000 + Math.random() * 900000)}`;
   const box = document.getElementById("ckSuccessBox");
   box.hidden = false;
-  box.innerHTML = `✅ <b>Pedido #${num} registrado na prévia!</b><br>A etapa de pagamento real (Pix/Cartão) está aguardando integração do gateway.`;
-  toast(`Pedido #${num} criado na prévia!`);
+  box.innerHTML = `✅ <b>Pedido #${num} registrado na prévia!</b><br>Pagamento real (Pix/Cartão) aguardando integração.`;
+  toast(`Pedido #${num} criado!`);
 };
-
-// Ajuda, Chave IA & Feedback eventos
 document.getElementById("toggleApiConfigBtn").onclick = () => {
   const b = document.getElementById("apiConfigBox");
   b.hidden = !b.hidden;
@@ -1288,7 +1433,6 @@ document.getElementById("helpChatForm").onsubmit = (e) => {
   inp.value = "";
 };
 document.querySelectorAll(".help-chips button").forEach((b) => { b.onclick = () => sendHelpMessage(b.dataset.q); });
-
 document.querySelectorAll("#starRating button").forEach((b) => {
   b.onclick = () => {
     state.fbStars = Number(b.dataset.star);
