@@ -62,54 +62,26 @@ function persist() {
   localStorage.setItem("wincy_v4_fb", JSON.stringify(state.feedbacks));
 }
 
-// ==================== MOSAICO PIXELADO INTERATIVO (REEL 4) ====================
-(function initPixelSky() {
-  const canvas = document.getElementById("pixelSkyCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const CELL = 34;
-  let cols = 0, rows = 0, mouseX = -999, mouseY = -999;
-  const palette = ["#E59A76", "#F0B999", "#F5D2B8", "#E3845E", "#F8E5D3", "#D94C31"];
+// ==================== SOL CLAREANDO -> DEGRADÊ SUAVE NO SCROLL (60FPS) ====================
+function updateSolarScroll() {
+  const maxScroll = Math.max(420, window.innerHeight * 0.95);
+  const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+  document.documentElement.style.setProperty("--scroll", progress.toFixed(4));
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    cols = Math.ceil(canvas.width / CELL);
-    rows = Math.ceil(canvas.height / CELL);
-    draw();
+  const tile = document.getElementById("inlineHeroTile");
+  if (tile) {
+    const sc = 1 + Math.min(0.16, window.scrollY / 1100);
+    tile.style.transform = `scale(${sc})`;
   }
+  const dots = [document.getElementById("rail0"), document.getElementById("rail1"), document.getElementById("rail2")];
+  const idx = window.scrollY < 280 ? 0 : window.scrollY < 950 ? 1 : 2;
+  dots.forEach((d, i) => d?.classList.toggle("active", i === idx));
+}
 
-  function draw() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const maxY = Math.min(rows, Math.ceil((window.innerHeight * 0.72) / CELL));
-    for (let r = 0; r < maxY; r++) {
-      const fade = 1 - r / maxY;
-      for (let c = 0; c < cols; c++) {
-        const hash = Math.sin(c * 12.9898 + r * 78.233) * 43758.5453;
-        const frac = hash - Math.floor(hash);
-        if (frac < 0.38) continue;
-        const x = c * CELL;
-        const y = r * CELL;
-        const dist = Math.hypot(x + CELL / 2 - mouseX, y + CELL / 2 - mouseY);
-        const boost = dist < 130 ? (1 - dist / 130) * 0.45 : 0;
-        ctx.fillStyle = palette[Math.floor(frac * palette.length) % palette.length];
-        ctx.globalAlpha = Math.min(0.62, fade * (0.14 + frac * 0.22) + boost);
-        ctx.fillRect(x + 2, y + 2, CELL - 4, CELL - 4);
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
+window.addEventListener("scroll", () => requestAnimationFrame(updateSolarScroll), { passive: true });
+updateSolarScroll();
 
-  window.addEventListener("resize", resize);
-  window.addEventListener("mousemove", (e) => {
-    mouseX = e.clientX;
-    mouseY = e.clientY;
-    requestAnimationFrame(draw);
-  }, { passive: true });
-  resize();
-})();
-
-// ==================== REFLEXO ESPECULAR LIQUID GLASS + SCROLL MORPH ====================
+// ==================== REFLEXO ESPECULAR LIQUID GLASS ====================
 document.addEventListener("mousemove", (e) => {
   document.querySelectorAll(".liquid-glass, .face-front").forEach((el) => {
     const r = el.getBoundingClientRect();
@@ -118,18 +90,6 @@ document.addEventListener("mousemove", (e) => {
       el.style.setProperty("--my", `${e.clientY - r.top}px`);
     }
   });
-}, { passive: true });
-
-window.addEventListener("scroll", () => {
-  const y = window.scrollY;
-  const tile = document.getElementById("inlineHeroTile");
-  if (tile) {
-    const sc = 1 + Math.min(0.18, y / 1200);
-    tile.style.transform = `scale(${sc})`;
-  }
-  const dots = [document.getElementById("rail0"), document.getElementById("rail1"), document.getElementById("rail2")];
-  const idx = y < 280 ? 0 : y < 950 ? 1 : 2;
-  dots.forEach((d, i) => d?.classList.toggle("active", i === idx));
 }, { passive: true });
 
 function goPage(name) {
