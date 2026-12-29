@@ -9,8 +9,19 @@
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-theme="terracota">
-  <!-- SOL CLAREANDO NO TOPO -> DIMINUI A LUZ E ENTRA DEGRADÊ NO SCROLL -->
+<body data-theme="chama">
+  <!-- FILTRO ÓPTICO SVG PARA REFRAÇÃO APPLE LIQUID GLASS -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="liquid-refract" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.018" numOctaves="2" seed="7" result="noise" />
+        <feGaussianBlur in="noise" stdDeviation="1.4" result="softNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- SOL VIBRANTE NO TOPO -> DIMINUI A LUZ E ENTRA DEGRADÊ CHAMATIVO NO SCROLL -->
   <div class="solar-stage" aria-hidden="true">
     <div class="sun-orb" id="sunOrb"></div>
     <div class="sun-rays" id="sunRays"></div>
@@ -24,25 +35,27 @@
     <span class="rail-dot" id="rail2"></span>
   </aside>
 
-  <!-- TOPBAR APPLE LIQUID GLASS -->
+  <!-- TOPBAR APPLE LIQUID GLASS PRISMÁTICO (ACOMPANHA ROLAGEM COM REFRAÇÃO) -->
   <header class="top-nav liquid-glass" id="topNav">
+    <span class="glass-prism-ring" aria-hidden="true"></span>
     <a href="#" class="brand" onclick="goPage('home'); return false;" aria-label="Wincy">
       <img src="assets/wincy-logo-icon.png" alt="Logo Wincy" class="brand-logo" />
       <span class="brand-name">Wincy</span>
     </a>
 
-    <!-- BUSCA COM MICRO-ESTADO DE DEBOUNCE ANIMADO (REEL 3) -->
-    <div class="search-pill" id="searchBox">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <!-- BUSCA EM LENTE DE VIDRO LÍQUIDO COM DEBOUNCE ANIMADO -->
+    <div class="search-pill liquid-lens" id="searchBox">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.3"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="searchInput" type="search" placeholder="Buscar no catálogo Wincy..." autocomplete="off" />
+      <kbd class="search-kbd">/</kbd>
       <span class="debounce-tag" id="debounceTag" hidden>buscando...</span>
       <span class="debounce-bar" id="debounceBar"></span>
     </div>
 
     <div class="top-right">
-      <button class="pill-btn liquid-chip" id="themeCycleBtn" title="Alternar intensidade da cor">
+      <button class="pill-btn liquid-chip" id="themeCycleBtn" title="Alternar paleta chamativa">
         <span class="theme-dot"></span>
-        <span id="themeLabel">Terracota</span>
+        <span id="themeLabel">Solar Chama</span>
       </button>
       <button class="cta-black-pill" onclick="goPage('checkout')">
         <span>Sacola</span>

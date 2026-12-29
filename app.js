@@ -22,9 +22,9 @@ const FRETE_POR_UF = {
 };
 
 const THEMES = [
-  { id: "terracota", label: "Terracota" },
-  { id: "solar", label: "Solar" },
-  { id: "marfim", label: "Marfim" }
+  { id: "chama", label: "Solar Chama" },
+  { id: "cobalto", label: "Cobalto" },
+  { id: "ametista", label: "Ametista" }
 ];
 
 let state = {
@@ -62,11 +62,14 @@ function persist() {
   localStorage.setItem("wincy_v4_fb", JSON.stringify(state.feedbacks));
 }
 
-// ==================== SOL CLAREANDO -> DEGRADÊ SUAVE NO SCROLL (60FPS) ====================
+// ==================== SOL VIBRANTE -> DEGRADÊ + TOPBAR LIQUID GLASS NO SCROLL (60FPS) ====================
 function updateSolarScroll() {
   const maxScroll = Math.max(420, window.innerHeight * 0.95);
   const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
   document.documentElement.style.setProperty("--scroll", progress.toFixed(4));
+
+  const topNav = document.getElementById("topNav");
+  if (topNav) topNav.classList.toggle("scrolled", window.scrollY > 36);
 
   const tile = document.getElementById("inlineHeroTile");
   if (tile) {
@@ -77,6 +80,14 @@ function updateSolarScroll() {
   const idx = window.scrollY < 280 ? 0 : window.scrollY < 950 ? 1 : 2;
   dots.forEach((d, i) => d?.classList.toggle("active", i === idx));
 }
+
+// Atalho "/" foca direto na lente de busca Liquid Glass
+window.addEventListener("keydown", (e) => {
+  if (e.key === "/" && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName || "")) {
+    e.preventDefault();
+    document.getElementById("searchInput")?.focus();
+  }
+});
 
 window.addEventListener("scroll", () => requestAnimationFrame(updateSolarScroll), { passive: true });
 updateSolarScroll();
