@@ -3,277 +3,175 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wincy — Curadoria Inteligente de Achados Globais</title>
+  <title>Wincy — Catálogo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body>
-  <!-- TOPBAR FLUTUANTE COM DEGRADÊ WINCE / MERCADO LIVRE -->
-  <header class="header" id="header">
-    <div class="header-inner">
-      <a href="#topo" class="brand" aria-label="Wincy Início">
-        <span class="brand-icon" aria-hidden="true">
-          <!-- Logo Wincy fiel ao ícone enviado (W com seta em gradiente laranja-vermelho no squircle branco) -->
-          <svg viewBox="0 0 64 64" width="38" height="38" fill="none">
-            <defs>
-              <linearGradient id="wincyGrad" x1="8" y1="54" x2="56" y2="10" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#E52E22" />
-                <stop offset="55%" stop-color="#FF5B14" />
-                <stop offset="100%" stop-color="#FF9E1B" />
-              </linearGradient>
-            </defs>
-            <path d="M10 18L19.5 44C20.6 47 24.8 47.1 26 44.1L32.5 28.5L39 44.1C40.2 47.1 44.4 47 45.5 44L54 20" stroke="url(#wincyGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M44 17H55.5V28.5" stroke="url(#wincyGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </span>
-        <span class="brand-text">Wincy</span>
-        <span class="brand-pill">Choice BR</span>
-      </a>
+<body data-theme="peach">
+  <!-- FUNDO MESH / TIE-DYE ORGÂNICO VIVO -->
+  <div class="mesh-canvas" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="orb orb-4"></div>
+    <div class="grain"></div>
+  </div>
 
-      <div class="search-wrap">
-        <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input id="searchInput" type="search" placeholder="Buscar achados verificados: fone ANC, teclado mecânico, smartwatch..." autocomplete="off" />
-        <kbd class="search-kbd">/</kbd>
-      </div>
+  <!-- BARRA SUPERIOR MINIMALISTA FLUTUANTE -->
+  <header class="top-nav">
+    <a href="#vitrine" class="brand" aria-label="Wincy">
+      <img src="assets/wincy-logo-icon.png" alt="Logo Wincy" class="brand-logo" />
+      <span class="brand-name">Wincy</span>
+    </a>
 
-      <div class="header-actions">
-        <button class="icon-btn" id="favFilterBtn" title="Meus Favoritos">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.2-8.7C1.1 9 2.7 5.2 6.4 4.5c2.1-.4 4.2.5 5.6 2.2 1.4-1.7 3.5-2.6 5.6-2.2 3.7.7 5.3 4.5 3.6 7.8C19 16.5 12 21 12 21z"/></svg>
-          <span class="badge-count" id="favCount">0</span>
-        </button>
-        <button class="cart-btn" id="openCartBtn">
-          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M3 4h2.5l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4h8.8a1.8 1.8 0 0 0 1.7-1.3L21.5 8H6.2"/></svg>
-          <span>Sacola</span>
-          <span class="cart-pill" id="cartCount">0</span>
-        </button>
-      </div>
+    <div class="search-pill">
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      <input id="searchInput" type="search" placeholder="Buscar no catálogo..." autocomplete="off" />
     </div>
 
-    <!-- Faixa de benefícios estilo Mercado Livre + Apple -->
-    <div class="subbar">
-      <div class="subbar-inner">
-        <span>⚡ <b>Curadoria AliExpress Choice</b> sem anúncios falsos</span>
-        <span>🛡️ <b>Remessa Conforme</b> com imposto calculado na hora</span>
-        <span>🚚 <b>Frete Grátis</b> acima de R$ 199</span>
-        <span>🎟️ Cupom ativo: <button class="coupon-chip" id="copyCouponBtn">WINCY15 · 15% OFF</button></span>
-      </div>
+    <div class="top-right">
+      <button class="pill-btn" id="themeCycleBtn" title="Mudar degradê tie-dye">
+        <span class="theme-dot"></span>
+        <span id="themeLabel">Solar</span>
+      </button>
     </div>
   </header>
 
-  <!-- HERO COM DEGRADÊ SUAVE ESTILO MERCADO LIVRE + ELEMENTOS FLUTUANTES ESTILO APPLE -->
-  <section class="hero" id="topo">
-    <div class="hero-bg-gradient"></div>
-    <div class="hero-inner">
-      <div class="hero-copy">
-        <div class="eyebrow">
-          <span class="pulse-dot"></span>
-          Catálogo Global Redesenhado · Powered by Wincy Engine
-        </div>
-        <h1>
-          O melhor do AliExpress.<br />
-          <span class="gradient-ink">Com a experiência da Apple.</span>
-        </h1>
-        <p class="hero-sub">
-          Esqueça a poluição visual, pop-ups e preços confusos. A <b>Wincy</b> filtra apenas os achados mais bem avaliados via API oficial, mostra o preço final transparente em reais e entrega uma compra rápida, limpa e intuitiva.
-        </p>
-        <div class="hero-ctas">
-          <a href="#catalogo" class="btn-primary">
-            Explorar 10 Achados Reais
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
-          </a>
-          <button class="btn-glass" id="openAiFromHero">
-            ✨ Pedir recomendação à Wincy IA
-          </button>
-        </div>
-
-        <div class="hero-metrics">
-          <div><strong>4.9★</strong><span>Nota média curada</span></div>
-          <div><strong>100%</strong><span>Vendedores Choice</span></div>
-          <div><strong>7–12 dias</strong><span>Entrega Brasil</span></div>
-        </div>
+  <!-- HERO EDITORIAL LIMPO + PEÇA 3D QUE MEXE E VIRA -->
+  <section class="hero" id="vitrine">
+    <div class="hero-left">
+      <span class="kicker">WINCY · COLEÇÃO 26</span>
+      <h1>
+        Curadoria limpa.<br />
+        <span class="ink-fade">Sem ruído.</span>
+      </h1>
+      <p class="lead">
+        Dez objetos selecionados com design, funcionalidade e preço direto — em uma vitrine feita para você explorar, girar e escolher sem pressa.
+      </p>
+      <div class="hero-actions">
+        <a href="#catalogo" class="btn-magnetic primary" data-magnetic>
+          Explorar catálogo
+          <span>↓</span>
+        </a>
+        <button class="btn-magnetic ghost" id="flipHeroBtn" data-magnetic>
+          ↻ Virar destaque 3D
+        </button>
       </div>
+    </div>
 
-      <!-- Showcase Flutuante 3D (Interactive Mouse Tilt) -->
-      <div class="hero-stage" id="heroStage">
-        <div class="float-card main-showcase" id="showcaseCard">
-          <div class="showcase-tag">🔥 Destaque do Dia · -42%</div>
-          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Fone ANC Pro Studio" />
-          <div class="showcase-meta">
+    <div class="hero-right" id="heroStage">
+      <div class="hero-flip-wrap" id="heroFlipCard">
+        <!-- Frente do destaque 3D -->
+        <div class="hero-face hero-front">
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Headphone ANC Pro" />
+          <div class="hero-caption">
             <div>
-              <small>Áudio Hi-Res · Choice</small>
-              <strong>Headphone ANC Pro 48dB</strong>
+              <small>EM DESTAQUE</small>
+              <strong>Headphone ANC 48dB</strong>
             </div>
-            <div class="showcase-price">
-              <s>R$ 429</s>
-              <b>R$ 249</b>
-            </div>
+            <span class="price-tag">R$ 249</span>
           </div>
         </div>
-
-        <div class="float-pill pill-top">
-          <span class="dot-green"></span>
-          <div>
-            <b>Remessa Conforme OK</b>
-            <small>Sem surpresa na alfândega</small>
-          </div>
-        </div>
-
-        <div class="float-pill pill-bottom">
-          <span>⚡</span>
-          <div>
-            <b>Oferta Relâmpago</b>
-            <small id="flashTimer">Termina em 04:59:12</small>
+        <!-- Verso do destaque 3D -->
+        <div class="hero-face hero-back">
+          <span class="kicker">ESPECIFICAÇÕES</span>
+          <h3>Headphone ANC Pro 48dB</h3>
+          <ul>
+            <li>Cancelamento ativo híbrido 48dB</li>
+            <li>70 horas de bateria · USB-C</li>
+            <li>Bluetooth 5.4 multiponto</li>
+          </ul>
+          <div class="back-foot">
+            <strong>R$ 249,00</strong>
+            <button class="btn-magnetic primary sm" onclick="addToCart('AE-1005001')">+ Sacola</button>
           </div>
         </div>
       </div>
+
+      <div class="floating-chip chip-a">✦ 10 itens selecionados</div>
+      <div class="floating-chip chip-b">↻ Passe o mouse &amp; vire os cards</div>
     </div>
   </section>
 
-  <!-- CARDS FLUTUANTES DE ATALHO (ESTILO MERCADO LIVRE CLEAN) -->
-  <section class="floating-strip">
-    <div class="strip-grid">
-      <button class="strip-card" data-quick-cat="Áudio & Tech">
-        <span class="strip-ico">🎧</span>
-        <div><b>Áudio &amp; Tech</b><small>ANC, Hi-Res e som 360°</small></div>
-      </button>
-      <button class="strip-card" data-quick-cat="Setup & PC">
-        <span class="strip-ico">⌨️</span>
-        <div><b>Setup &amp; PC</b><small>Teclados, mouses e SSD</small></div>
-      </button>
-      <button class="strip-card" data-quick-cat="Wearables">
-        <span class="strip-ico">⌚</span>
-        <div><b>Wearables</b><small>Smartwatch AMOLED e GPS</small></div>
-      </button>
-      <button class="strip-card" data-quick-cat="Casa & Criadores">
-        <span class="strip-ico">🎬</span>
-        <div><b>Casa &amp; Criadores</b><small>Drones, câmeras e luz</small></div>
-      </button>
-    </div>
-  </section>
-
-  <!-- CATÁLOGO PRINCIPAL -->
-  <main class="catalog-section" id="catalogo">
-    <div class="catalog-head">
-      <div>
-        <span class="section-kicker">CURADORIA VERIFICADA · 10 PRODUTOS REAIS</span>
-        <h2>Achados Wincy em Alta</h2>
+  <!-- CATÁLOGO MINIMALISTA COM CARDS 3D QUE VIRAM -->
+  <main class="catalog" id="catalogo">
+    <div class="catalog-top">
+      <div class="filter-bar" id="filterBar">
+        <button class="f-btn active" data-cat="Todos">Todos</button>
+        <button class="f-btn" data-cat="Áudio">Áudio</button>
+        <button class="f-btn" data-cat="Setup">Setup</button>
+        <button class="f-btn" data-cat="Wearables">Wearables</button>
+        <button class="f-btn" data-cat="Criadores">Criadores</button>
       </div>
-      <div class="catalog-controls">
-        <div class="cat-pills" id="catPills">
-          <button class="cat-pill active" data-cat="Todos">Todos (10)</button>
-          <button class="cat-pill" data-cat="Áudio & Tech">Áudio &amp; Tech</button>
-          <button class="cat-pill" data-cat="Setup & PC">Setup &amp; PC</button>
-          <button class="cat-pill" data-cat="Wearables">Wearables</button>
-          <button class="cat-pill" data-cat="Casa & Criadores">Casa &amp; Criadores</button>
-        </div>
-        <select id="sortSelect" class="sort-select" aria-label="Ordenar produtos">
-          <option value="featured">Ordenar: Curadoria Wincy</option>
-          <option value="price-asc">Menor preço</option>
-          <option value="discount-desc">Maior desconto</option>
-          <option value="rating-desc">Melhor avaliação</option>
-        </select>
-      </div>
+      <select id="sortSelect" class="sort-clean" aria-label="Ordenar">
+        <option value="featured">Ordem: Wincy</option>
+        <option value="price-asc">Menor preço</option>
+        <option value="price-desc">Maior preço</option>
+      </select>
     </div>
 
-    <div class="product-grid" id="productGrid"></div>
-    <div class="empty-state" id="emptyState" hidden>
-      <p>Nenhum achado encontrado com esse filtro.</p>
-      <button class="btn-primary" id="resetFiltersBtn">Mostrar todos os 10 produtos</button>
+    <div class="grid" id="productGrid"></div>
+
+    <div class="empty" id="emptyState" hidden>
+      <p>Nada encontrado para esse filtro.</p>
+      <button class="btn-magnetic primary sm" id="resetBtn">Ver todos</button>
     </div>
   </main>
 
-  <!-- SEÇÃO ARQUITETURA FULL-STACK (PARA VOCÊ EVOLUIR PARA API OFICIAL) -->
-  <section class="arch-section">
-    <div class="arch-card">
-      <div>
-        <span class="section-kicker">ARQUITETURA PRONTA PARA ESCALA</span>
-        <h2>Pronto para conectar na API Oficial do AliExpress Affiliates</h2>
-        <p>
-          O catálogo acima está estruturado no mesmo formato JSON retornado pela <code>aliexpress.affiliate.product.query</code> (ID, SKU, imagem HD, preço BRL, nota, vendas e link de afiliado). Quando você ativar sua chave no <b>AliExpress Portals</b>, basta trocar o array local por um endpoint <code>/api/products</code> com cache em Redis/Edge.
-        </p>
-      </div>
-      <div class="arch-badges">
-        <span>✅ 100% Legal (API Oficial / Afiliados)</span>
-        <span>⚡ Zero Poluição Visual</span>
-        <span>📱 Mobile-First &amp; Micro-interações</span>
-      </div>
+  <!-- JANELA FLUTUANTE ARRASTÁVEL DA SACOLA -->
+  <div class="float-window" id="cartWindow" hidden>
+    <div class="fw-bar" id="cartDragHandle">
+      <div class="fw-dots"><span></span><span></span><span></span></div>
+      <strong>Sacola Wincy</strong>
+      <button class="fw-close" id="closeCartBtn" aria-label="Fechar">✕</button>
     </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer class="footer">
-    <div class="footer-inner">
-      <div class="brand-foot">
-        <strong>Wincy</strong> · Curadoria Inteligente de Produtos Globais
+    <div class="fw-body" id="cartItems"></div>
+    <div class="fw-foot">
+      <div class="fw-coupon">
+        <input id="couponInput" type="text" placeholder="Cupom: WINCY15" />
+        <button id="applyCouponBtn">Aplicar</button>
       </div>
-      <small>Protótipo Full-Stack UI/UX · Cupom demonstrativo: <code>WINCY15</code></small>
-    </div>
-  </footer>
-
-  <!-- MODAL APPLE-STYLE (QUICK VIEW DO PRODUTO) -->
-  <div class="modal-backdrop" id="productModal" hidden>
-    <div class="modal-card" role="dialog" aria-modal="true">
-      <button class="modal-close" id="closeModalBtn" aria-label="Fechar">✕</button>
-      <div class="modal-grid" id="modalBody"></div>
+      <div class="fw-total">
+        <span>Total</span>
+        <strong id="cartTotal">R$ 0,00</strong>
+      </div>
+      <button class="btn-magnetic primary full" id="checkoutBtn">Continuar pedido →</button>
     </div>
   </div>
 
-  <!-- DRAWER FLUTUANTE DA SACOLA (CARRINHO) -->
-  <div class="drawer-backdrop" id="cartDrawer" hidden>
-    <aside class="drawer-panel">
-      <div class="drawer-head">
-        <h3>Sua Sacola Wincy</h3>
-        <button class="modal-close" id="closeCartBtn" aria-label="Fechar sacola">✕</button>
-      </div>
+  <!-- DOCK FLUTUANTE INFERIOR (BARRA DE TAREFAS INTERATIVA) -->
+  <nav class="dock" aria-label="Barra de tarefas Wincy">
+    <button class="dock-item active" data-dock="vitrine" title="Vitrine">
+      <span class="dock-ico">✦</span>
+      <span class="dock-lbl">Vitrine</span>
+    </button>
+    <button class="dock-item" data-dock="catalogo" title="Catálogo">
+      <span class="dock-ico">⊞</span>
+      <span class="dock-lbl">Catálogo</span>
+    </button>
+    <button class="dock-item" data-dock="buscar" title="Buscar">
+      <span class="dock-ico">⌕</span>
+      <span class="dock-lbl">Buscar</span>
+    </button>
+    <button class="dock-item" data-dock="salvos" title="Favoritos">
+      <span class="dock-ico">♡</span>
+      <span class="dock-lbl">Salvos</span>
+      <span class="dock-badge" id="dockFavCount">0</span>
+    </button>
+    <div class="dock-sep"></div>
+    <button class="dock-item" data-dock="sacola" title="Abrir Sacola Flutuante">
+      <span class="dock-ico">🛍</span>
+      <span class="dock-lbl">Sacola</span>
+      <span class="dock-badge accent" id="dockCartCount">0</span>
+    </button>
+    <button class="dock-item" data-dock="tema" title="Trocar Degradê Tie-Dye">
+      <span class="dock-ico">◐</span>
+      <span class="dock-lbl">Cor</span>
+    </button>
+  </nav>
 
-      <div class="free-ship-bar">
-        <div id="freeShipText">Faltam <b>R$ 199,00</b> para Frete Grátis Choice</div>
-        <div class="ship-track"><div class="ship-fill" id="freeShipFill"></div></div>
-      </div>
-
-      <div class="drawer-items" id="cartItems"></div>
-
-      <div class="drawer-foot">
-        <div class="coupon-row">
-          <input id="couponInput" type="text" placeholder="Cupom (ex.: WINCY15)" />
-          <button id="applyCouponBtn">Aplicar</button>
-        </div>
-        <div class="totals">
-          <div><span>Subtotal</span><b id="cartSubtotal">R$ 0,00</b></div>
-          <div id="discountRow" hidden><span>Desconto (WINCY15)</span><b class="mint" id="cartDiscount">- R$ 0,00</b></div>
-          <div class="total-final"><span>Total estimado</span><strong id="cartTotal">R$ 0,00</strong></div>
-        </div>
-        <button class="btn-primary full" id="checkoutBtn">Finalizar Pedido Curado →</button>
-      </div>
-    </aside>
-  </div>
-
-  <!-- BOTÃO & POPUP FLUTUANTE DA WINCY IA -->
-  <button class="ai-fab" id="aiFab" title="Assistente Wincy IA">
-    <span>✨</span> Wincy IA
-  </button>
-  <div class="ai-box" id="aiBox" hidden>
-    <div class="ai-head">
-      <div><strong>Wincy IA · Personal Shopper</strong><small>Curadoria instantânea</small></div>
-      <button class="modal-close sm" id="closeAiBtn">✕</button>
-    </div>
-    <div class="ai-msgs" id="aiMsgs">
-      <div class="ai-msg bot">Olá! Sou a <b>Wincy IA</b>. Me diga o que você procura (ex.: <i>"fone bom até 250"</i>, <i>"setup gamer"</i> ou <i>"presente"</i>) que eu filtro os melhores achados pra você!</div>
-    </div>
-    <div class="ai-chips">
-      <button data-ai="fone">🎧 Melhor fone</button>
-      <button data-ai="setup">⌨️ Setup PC</button>
-      <button data-ai="barato">💸 Até R$ 200</button>
-    </div>
-    <form class="ai-form" id="aiForm">
-      <input id="aiInput" type="text" placeholder="Pergunte à Wincy IA..." autocomplete="off" />
-      <button type="submit">→</button>
-    </form>
-  </div>
-
-  <!-- TOAST -->
   <div class="toast" id="toast" hidden></div>
 
   <script src="app.js"></script>
