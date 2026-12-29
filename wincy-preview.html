@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wincy — Curadoria Inteligente de Achados Globais</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+:root {
+  --brand-red: #E52E22;
+  --brand-orange: #FF5E1A;
+  --brand-amber: #FF9424;
+  --ink: #0F172A;
+  --ink-soft: #475569;
+  --bg: #F5F6FA;
+  --surface: #FFFFFF;
+  --line: rgba(15, 23, 42, 0.08);
+  --mint: #10B981;
+  --shadow-sm: 0 6px 20px -10px rgba(15, 23, 42, 0.14);
+  --shadow-lg: 0 24px 60px -22px rgba(15, 23, 42, 0.22);
+  --radius: 22px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* HEADER + DEGRADÊ WINCY */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: linear-gradient(95deg, var(--brand-red) 0%, var(--brand-orange) 58%, var(--brand-amber) 100%);
+  box-shadow: 0 10px 30px -14px rgba(229, 46, 34, 0.55);
+}
+.header-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #fff;
+  flex-shrink: 0;
+}
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: #fff;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, 0.35);
+  transition: transform 0.25s ease;
+}
+.brand:hover .brand-icon { transform: translateY(-2px) scale(1.04); }
+.brand-text { font-size: 24px; font-weight: 900; letter-spacing: -0.04em; }
+.brand-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(8px);
+}
+
+.search-wrap {
+  flex: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.search-wrap input {
+  width: 100%;
+  height: 44px;
+  border-radius: 999px;
+  border: 0;
+  padding: 0 46px 0 44px;
+  font-size: 14.5px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.96);
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.3);
+  outline: none;
+  transition: box-shadow 0.2s ease, transform 0.2s ease;
+}
+.search-wrap input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.32), 0 14px 30px -12px rgba(0, 0, 0, 0.32);
+}
+.search-ico { position: absolute; left: 16px; color: #94A3B8; pointer-events: none; }
+.search-kbd {
+  position: absolute;
+  right: 14px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #64748B;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+
+.header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.icon-btn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.icon-btn:hover, .icon-btn.active { background: #fff; color: var(--brand-red); transform: translateY(-1px); }
+.badge-count {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 19px;
+  height: 19px;
+  border-radius: 999px;
+  background: #0F172A;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+}
+.cart-btn {
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 0;
+  background: #0F172A;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px -10px rgba(15, 23, 42, 0.55);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.cart-btn:hover { transform: translateY(-2px); background: #1E293B; }
+.cart-pill {
+  background: linear-gradient(135deg, var(--brand-orange), var(--brand-red));
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.subbar {
+  background: rgba(15, 23, 42, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+.subbar-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 7px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px 18px;
+  color: rgba(255, 255, 255, 0.95);
+  font-size: 12.5px;
+}
+.coupon-chip {
+  background: #fff;
+  color: var(--brand-red);
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-weight: 800;
+  font-size: 11.5px;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+.coupon-chip:hover { transform: scale(1.06); }
+
+/* HERO COM DEGRADÊ ESTILO MERCADO LIVRE (DERRETE PARA O BRANCO) */
+.hero {
+  position: relative;
+  padding: 52px 20px 88px;
+  overflow: hidden;
+}
+.hero-bg-gradient {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    #FF5A1F 0%,
+    #FF884B 28%,
+    #FFD3BD 58%,
+    var(--bg) 100%
+  );
+  z-index: 0;
+}
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 44px;
+  align-items: center;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  color: var(--brand-red);
+  font-size: 12.5px;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 18px;
+}
+.pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--brand-red);
+  box-shadow: 0 0 0 4px rgba(229, 46, 34, 0.24);
+  animation: pulse 1.8s infinite;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.25); opacity: 0.7; }
+}
+.hero h1 {
+  font-size: clamp(34px, 4.6vw, 56px);
+  font-weight: 900;
+  line-height: 1.06;
+  letter-spacing: -0.04em;
+  color: #fff;
+  text-shadow: 0 6px 26px rgba(140, 24, 12, 0.22);
+}
+.gradient-ink {
+  color: #0F172A;
+  text-shadow: none;
+}
+.hero-sub {
+  margin-top: 18px;
+  font-size: 16.5px;
+  line-height: 1.6;
+  color: #1E293B;
+  max-width: 560px;
+  background: rgba(255, 255, 255, 0.76);
+  backdrop-filter: blur(12px);
+  padding: 14px 18px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+.hero-ctas {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 24px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  color: #fff;
+  font-weight: 800;
+  font-size: 14.5px;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 0 16px 32px -12px rgba(15, 23, 42, 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 38px -12px rgba(15, 23, 42, 0.6); }
+.btn-primary.full { width: 100%; }
+.btn-glass {
+  padding: 14px 22px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 14.5px;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+  transition: all 0.2s ease;
+}
+.btn-glass:hover { background: #fff; transform: translateY(-2px); }
+
+.hero-metrics {
+  margin-top: 26px;
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+.hero-metrics strong { display: block; font-size: 22px; font-weight: 900; color: var(--ink); }
+.hero-metrics span { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+
+/* SHOWCASE FLUTUANTE 3D ESTILO APPLE */
+.hero-stage {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  perspective: 1100px;
+}
+.main-showcase {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(22px);
+  border-radius: 28px;
+  padding: 18px;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 34px 70px -24px rgba(15, 23, 42, 0.3);
+  transition: transform 0.16s ease-out;
+  transform-style: preserve-3d;
+}
+.showcase-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 800;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+.main-showcase img {
+  width: 100%;
+  height: 270px;
+  object-fit: cover;
+  border-radius: 20px;
+  display: block;
+}
+.showcase-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 14px;
+  gap: 12px;
+}
+.showcase-meta small { display: block; font-size: 12px; color: var(--ink-soft); font-weight: 600; }
+.showcase-meta strong { font-size: 17px; font-weight: 800; }
+.showcase-price { text-align: right; }
+.showcase-price s { display: block; font-size: 12px; color: #94A3B8; }
+.showcase-price b { font-size: 22px; font-weight: 900; color: var(--brand-red); }
+
+.float-pill {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.25);
+  animation: floatY 4.5s ease-in-out infinite;
+}
+.float-pill b { display: block; font-size: 13px; color: var(--ink); }
+.float-pill small { font-size: 11.5px; color: var(--ink-soft); }
+.pill-top { top: -18px; right: -12px; left: auto; }
+.pill-bottom { bottom: 22px; left: -18px; right: auto; animation-delay: 1.5s; }
+.dot-green { width: 10px; height: 10px; border-radius: 999px; background: var(--mint); box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.2); }
+@keyframes floatY {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+/* STRIP FLUTUANTE DE CATEGORIAS */
+.floating-strip {
+  position: relative;
+  z-index: 5;
+  max-width: 1240px;
+  margin: -46px auto 34px;
+  padding: 0 20px;
+}
+.strip-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.strip-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(12px);
+  box-shadow: var(--shadow-sm);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.strip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(255, 94, 26, 0.45);
+}
+.strip-ico {
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #FFF1EB, #FFE4D6);
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.strip-card b { display: block; font-size: 14.5px; color: var(--ink); }
+.strip-card small { font-size: 12px; color: var(--ink-soft); }
+
+/* CATÁLOGO */
+.catalog-section { max-width: 1240px; margin: 0 auto; padding: 10px 20px 64px; }
+.catalog-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.section-kicker {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--brand-red);
+  margin-bottom: 4px;
+}
+.catalog-head h2 { font-size: 28px; font-weight: 900; letter-spacing: -0.03em; }
+.catalog-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.cat-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.cat-pill {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-soft);
+  padding: 9px 15px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.cat-pill:hover { border-color: var(--brand-orange); color: var(--brand-red); }
+.cat-pill.active {
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+  color: #fff;
+  border-color: transparent;
+  box-shadow: 0 8px 18px -8px rgba(229, 46, 34, 0.6);
+}
+.sort-select {
+  height: 38px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 0 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+  gap: 20px;
+}
+.p-card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.p-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(255, 94, 26, 0.35);
+}
+.p-media {
+  position: relative;
+  height: 225px;
+  overflow: hidden;
+  background: #EEF2F7;
+  cursor: pointer;
+}
+.p-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+.p-card:hover .p-media img { transform: scale(1.06); }
+.p-badges {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  gap: 6px;
+}
+.p-discount {
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+.p-choice {
+  background: rgba(15, 23, 42, 0.82);
+  backdrop-filter: blur(8px);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+}
+.p-fav {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: transform 0.18s ease;
+}
+.p-fav:hover { transform: scale(1.12); }
+.p-fav.active { background: #FEE2E2; }
+
+.p-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  gap: 8px;
+}
+.p-cat { font-size: 11.5px; font-weight: 700; color: var(--brand-orange); text-transform: uppercase; letter-spacing: 0.06em; }
+.p-title { font-size: 15.5px; font-weight: 800; line-height: 1.3; color: var(--ink); cursor: pointer; }
+.p-rating { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.p-rating b { color: #F59E0B; }
+.p-price-block { margin-top: auto; padding-top: 6px; }
+.p-old { font-size: 12.5px; color: #94A3B8; text-decoration: line-through; }
+.p-price-row { display: flex; align-items: baseline; gap: 8px; }
+.p-price { font-size: 22px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+.p-ship { font-size: 11.5px; font-weight: 700; color: var(--mint); }
+.p-inst { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.p-actions { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 10px; }
+.btn-add {
+  border: 0;
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.btn-add:hover { filter: brightness(1.06); transform: translateY(-1px); }
+.btn-view {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 11px 13px;
+  background: #F8FAFC;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 13px;
+  cursor: pointer;
+}
+.btn-view:hover { background: #E2E8F0; }
+
+/* ARQUITETURA */
+.arch-section { max-width: 1240px; margin: 0 auto 56px; padding: 0 20px; }
+.arch-card {
+  background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+  color: #F8FAFC;
+  border-radius: 26px;
+  padding: 30px 32px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.arch-card h2 { font-size: 22px; font-weight: 800; margin-bottom: 8px; }
+.arch-card p { max-width: 680px; font-size: 14.5px; color: #CBD5E1; line-height: 1.6; }
+.arch-card code { background: rgba(255, 255, 255, 0.12); padding: 2px 7px; border-radius: 6px; color: #FDBA74; }
+.arch-badges { display: flex; flex-direction: column; gap: 8px; }
+.arch-badges span {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  padding: 8px 14px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* FOOTER */
+.footer { border-top: 1px solid var(--line); background: #fff; padding: 22px 20px; }
+.footer-inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ink-soft);
+  font-size: 13.5px;
+}
+
+/* MODAL QUICK VIEW */
+.modal-backdrop, .drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(8px);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.modal-backdrop[hidden], .drawer-backdrop[hidden] { display: none; }
+.modal-card {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  background: #fff;
+  border-radius: 28px;
+  padding: 26px;
+  box-shadow: 0 34px 80px -20px rgba(0, 0, 0, 0.45);
+  max-height: 92vh;
+  overflow-y: auto;
+}
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 0;
+  background: #F1F5F9;
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.modal-close:hover { background: #E2E8F0; }
+.modal-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 26px; align-items: start; }
+.modal-grid img { width: 100%; height: 340px; object-fit: cover; border-radius: 20px; }
+.variant-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.var-btn {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  padding: 7px 13px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.var-btn.active { border-color: var(--brand-red); background: #FFF1EB; color: var(--brand-red); }
+.spec-list { list-style: none; display: grid; gap: 6px; margin: 12px 0 18px; font-size: 13.5px; color: var(--ink-soft); }
+
+/* DRAWER CARRINHO */
+.drawer-backdrop { display: flex; justify-content: flex-end; padding: 0; }
+.drawer-panel {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  box-shadow: -20px 0 50px rgba(0, 0, 0, 0.25);
+}
+.drawer-head { position: relative; display: flex; align-items: center; justify-content: space-between; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+.drawer-head .modal-close { position: static; }
+.free-ship-bar { margin: 14px 0; font-size: 12.5px; color: var(--ink-soft); }
+.ship-track { height: 7px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 6px; }
+.ship-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--brand-orange), var(--mint)); transition: width 0.25s ease; }
+.drawer-items { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 6px 0; }
+.c-item { display: flex; gap: 12px; align-items: center; padding: 10px; border: 1px solid var(--line); border-radius: 14px; }
+.c-item img { width: 64px; height: 64px; border-radius: 10px; object-fit: cover; }
+.c-info { flex: 1; min-width: 0; }
+.c-info b { display: block; font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-info small { color: var(--brand-red); font-weight: 800; }
+.qty-ctrl { display: flex; align-items: center; gap: 6px; }
+.qty-ctrl button { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: #F8FAFC; font-weight: 800; cursor: pointer; }
+.drawer-foot { border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; }
+.coupon-row { display: flex; gap: 8px; }
+.coupon-row input { flex: 1; border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 13px; }
+.coupon-row button { border: 0; background: #0F172A; color: #fff; padding: 0 14px; border-radius: 10px; font-weight: 700; cursor: pointer; }
+.totals { display: grid; gap: 6px; font-size: 13.5px; color: var(--ink-soft); }
+.totals > div { display: flex; justify-content: space-between; }
+.totals .mint { color: var(--mint); }
+.total-final { font-size: 17px; color: var(--ink); padding-top: 6px; border-top: 1px dashed var(--line); }
+
+/* WINCY IA FLUTUANTE */
+.ai-fab {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 75;
+  border: 0;
+  border-radius: 999px;
+  padding: 13px 20px;
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+  color: #fff;
+  font-weight: 800;
+  font-size: 14px;
+  box-shadow: 0 18px 36px -10px rgba(229, 46, 34, 0.65);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.ai-fab:hover { transform: translateY(-3px) scale(1.03); }
+.ai-box {
+  position: fixed;
+  right: 22px;
+  bottom: 82px;
+  z-index: 80;
+  width: 350px;
+  max-width: calc(100vw - 32px);
+  background: #fff;
+  border-radius: 22px;
+  border: 1px solid var(--line);
+  box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.35);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ai-box[hidden] { display: none; }
+.ai-head {
+  background: linear-gradient(135deg, var(--brand-red), var(--brand-orange));
+  color: #fff;
+  padding: 14px 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.ai-head small { display: block; opacity: 0.9; font-size: 11.5px; }
+.modal-close.sm { position: static; width: 28px; height: 28px; background: rgba(255, 255, 255, 0.22); color: #fff; }
+.ai-msgs { padding: 14px; display: flex; flex-direction: column; gap: 10px; max-height: 250px; overflow-y: auto; background: #F8FAFC; }
+.ai-msg { padding: 10px 13px; border-radius: 14px; font-size: 13px; line-height: 1.45; max-width: 90%; }
+.ai-msg.bot { background: #fff; border: 1px solid var(--line); align-self: flex-start; }
+.ai-msg.user { background: #0F172A; color: #fff; align-self: flex-end; }
+.ai-chips { display: flex; gap: 6px; padding: 8px 12px; background: #fff; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.ai-chips button { border: 1px solid var(--line); background: #FFF7ED; color: var(--brand-red); font-size: 11.5px; font-weight: 700; padding: 5px 10px; border-radius: 999px; cursor: pointer; }
+.ai-form { display: flex; gap: 6px; padding: 10px 12px; border-top: 1px solid var(--line); background: #fff; }
+.ai-form input { flex: 1; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-size: 13px; outline: none; }
+.ai-form button { width: 36px; height: 36px; border-radius: 999px; border: 0; background: var(--brand-red); color: #fff; font-weight: 900; cursor: pointer; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 120;
+  background: #0F172A;
+  color: #fff;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 700;
+  box-shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.45);
+}
+.empty-state { text-align: center; padding: 48px 20px; display: grid; gap: 14px; justify-items: center; }
+
+@media (max-width: 960px) {
+  .hero-inner, .modal-grid { grid-template-columns: 1fr; }
+  .strip-grid { grid-template-columns: repeat(2, 1fr); }
+  .pill-top, .pill-bottom { display: none; }
+}
+@media (max-width: 600px) {
+  .header-inner { flex-wrap: wrap; }
+  .search-wrap { order: 3; width: 100%; flex-basis: 100%; }
+  .strip-grid { grid-template-columns: 1fr; }
+}
+
+</style>
+</head>
+<body>
+  <!-- TOPBAR FLUTUANTE COM DEGRADÊ WINCE / MERCADO LIVRE -->
+  <header class="header" id="header">
+    <div class="header-inner">
+      <a href="#topo" class="brand" aria-label="Wincy Início">
+        <span class="brand-icon" aria-hidden="true">
+          <!-- Logo Wincy fiel ao ícone enviado (W com seta em gradiente laranja-vermelho no squircle branco) -->
+          <svg viewBox="0 0 64 64" width="38" height="38" fill="none">
+            <defs>
+              <linearGradient id="wincyGrad" x1="8" y1="54" x2="56" y2="10" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#E52E22" />
+                <stop offset="55%" stop-color="#FF5B14" />
+                <stop offset="100%" stop-color="#FF9E1B" />
+              </linearGradient>
+            </defs>
+            <path d="M10 18L19.5 44C20.6 47 24.8 47.1 26 44.1L32.5 28.5L39 44.1C40.2 47.1 44.4 47 45.5 44L54 20" stroke="url(#wincyGrad)" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M44 17H55.5V28.5" stroke="url(#wincyGrad)" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">Wincy</span>
+        <span class="brand-pill">Choice BR</span>
+      </a>
+
+      <div class="search-wrap">
+        <svg class="search-ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="Buscar achados verificados: fone ANC, teclado mecânico, smartwatch..." autocomplete="off" />
+        <kbd class="search-kbd">/</kbd>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" id="favFilterBtn" title="Meus Favoritos">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.2-8.7C1.1 9 2.7 5.2 6.4 4.5c2.1-.4 4.2.5 5.6 2.2 1.4-1.7 3.5-2.6 5.6-2.2 3.7.7 5.3 4.5 3.6 7.8C19 16.5 12 21 12 21z"/></svg>
+          <span class="badge-count" id="favCount">0</span>
+        </button>
+        <button class="cart-btn" id="openCartBtn">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M3 4h2.5l2.2 11.2a1.8 1.8 0 0 0 1.8 1.4h8.8a1.8 1.8 0 0 0 1.7-1.3L21.5 8H6.2"/></svg>
+          <span>Sacola</span>
+          <span class="cart-pill" id="cartCount">0</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Faixa de benefícios estilo Mercado Livre + Apple -->
+    <div class="subbar">
+      <div class="subbar-inner">
+        <span>⚡ <b>Curadoria AliExpress Choice</b> sem anúncios falsos</span>
+        <span>🛡️ <b>Remessa Conforme</b> com imposto calculado na hora</span>
+        <span>🚚 <b>Frete Grátis</b> acima de R$ 199</span>
+        <span>🎟️ Cupom ativo: <button class="coupon-chip" id="copyCouponBtn">WINCY15 · 15% OFF</button></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO COM DEGRADÊ SUAVE ESTILO MERCADO LIVRE + ELEMENTOS FLUTUANTES ESTILO APPLE -->
+  <section class="hero" id="topo">
+    <div class="hero-bg-gradient"></div>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <div class="eyebrow">
+          <span class="pulse-dot"></span>
+          Catálogo Global Redesenhado · Powered by Wincy Engine
+        </div>
+        <h1>
+          O melhor do AliExpress.<br />
+          <span class="gradient-ink">Com a experiência da Apple.</span>
+        </h1>
+        <p class="hero-sub">
+          Esqueça a poluição visual, pop-ups e preços confusos. A <b>Wincy</b> filtra apenas os achados mais bem avaliados via API oficial, mostra o preço final transparente em reais e entrega uma compra rápida, limpa e intuitiva.
+        </p>
+        <div class="hero-ctas">
+          <a href="#catalogo" class="btn-primary">
+            Explorar 10 Achados Reais
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </a>
+          <button class="btn-glass" id="openAiFromHero">
+            ✨ Pedir recomendação à Wincy IA
+          </button>
+        </div>
+
+        <div class="hero-metrics">
+          <div><strong>4.9★</strong><span>Nota média curada</span></div>
+          <div><strong>100%</strong><span>Vendedores Choice</span></div>
+          <div><strong>7–12 dias</strong><span>Entrega Brasil</span></div>
+        </div>
+      </div>
+
+      <!-- Showcase Flutuante 3D (Interactive Mouse Tilt) -->
+      <div class="hero-stage" id="heroStage">
+        <div class="float-card main-showcase" id="showcaseCard">
+          <div class="showcase-tag">🔥 Destaque do Dia · -42%</div>
+          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Fone ANC Pro Studio" />
+          <div class="showcase-meta">
+            <div>
+              <small>Áudio Hi-Res · Choice</small>
+              <strong>Headphone ANC Pro 48dB</strong>
+            </div>
+            <div class="showcase-price">
+              <s>R$ 429</s>
+              <b>R$ 249</b>
+            </div>
+          </div>
+        </div>
+
+        <div class="float-pill pill-top">
+          <span class="dot-green"></span>
+          <div>
+            <b>Remessa Conforme OK</b>
+            <small>Sem surpresa na alfândega</small>
+          </div>
+        </div>
+
+        <div class="float-pill pill-bottom">
+          <span>⚡</span>
+          <div>
+            <b>Oferta Relâmpago</b>
+            <small id="flashTimer">Termina em 04:59:12</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDS FLUTUANTES DE ATALHO (ESTILO MERCADO LIVRE CLEAN) -->
+  <section class="floating-strip">
+    <div class="strip-grid">
+      <button class="strip-card" data-quick-cat="Áudio & Tech">
+        <span class="strip-ico">🎧</span>
+        <div><b>Áudio &amp; Tech</b><small>ANC, Hi-Res e som 360°</small></div>
+      </button>
+      <button class="strip-card" data-quick-cat="Setup & PC">
+        <span class="strip-ico">⌨️</span>
+        <div><b>Setup &amp; PC</b><small>Teclados, mouses e SSD</small></div>
+      </button>
+      <button class="strip-card" data-quick-cat="Wearables">
+        <span class="strip-ico">⌚</span>
+        <div><b>Wearables</b><small>Smartwatch AMOLED e GPS</small></div>
+      </button>
+      <button class="strip-card" data-quick-cat="Casa & Criadores">
+        <span class="strip-ico">🎬</span>
+        <div><b>Casa &amp; Criadores</b><small>Drones, câmeras e luz</small></div>
+      </button>
+    </div>
+  </section>
+
+  <!-- CATÁLOGO PRINCIPAL -->
+  <main class="catalog-section" id="catalogo">
+    <div class="catalog-head">
+      <div>
+        <span class="section-kicker">CURADORIA VERIFICADA · 10 PRODUTOS REAIS</span>
+        <h2>Achados Wincy em Alta</h2>
+      </div>
+      <div class="catalog-controls">
+        <div class="cat-pills" id="catPills">
+          <button class="cat-pill active" data-cat="Todos">Todos (10)</button>
+          <button class="cat-pill" data-cat="Áudio & Tech">Áudio &amp; Tech</button>
+          <button class="cat-pill" data-cat="Setup & PC">Setup &amp; PC</button>
+          <button class="cat-pill" data-cat="Wearables">Wearables</button>
+          <button class="cat-pill" data-cat="Casa & Criadores">Casa &amp; Criadores</button>
+        </div>
+        <select id="sortSelect" class="sort-select" aria-label="Ordenar produtos">
+          <option value="featured">Ordenar: Curadoria Wincy</option>
+          <option value="price-asc">Menor preço</option>
+          <option value="discount-desc">Maior desconto</option>
+          <option value="rating-desc">Melhor avaliação</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="product-grid" id="productGrid"></div>
+    <div class="empty-state" id="emptyState" hidden>
+      <p>Nenhum achado encontrado com esse filtro.</p>
+      <button class="btn-primary" id="resetFiltersBtn">Mostrar todos os 10 produtos</button>
+    </div>
+  </main>
+
+  <!-- SEÇÃO ARQUITETURA FULL-STACK (PARA VOCÊ EVOLUIR PARA API OFICIAL) -->
+  <section class="arch-section">
+    <div class="arch-card">
+      <div>
+        <span class="section-kicker">ARQUITETURA PRONTA PARA ESCALA</span>
+        <h2>Pronto para conectar na API Oficial do AliExpress Affiliates</h2>
+        <p>
+          O catálogo acima está estruturado no mesmo formato JSON retornado pela <code>aliexpress.affiliate.product.query</code> (ID, SKU, imagem HD, preço BRL, nota, vendas e link de afiliado). Quando você ativar sua chave no <b>AliExpress Portals</b>, basta trocar o array local por um endpoint <code>/api/products</code> com cache em Redis/Edge.
+        </p>
+      </div>
+      <div class="arch-badges">
+        <span>✅ 100% Legal (API Oficial / Afiliados)</span>
+        <span>⚡ Zero Poluição Visual</span>
+        <span>📱 Mobile-First &amp; Micro-interações</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="brand-foot">
+        <strong>Wincy</strong> · Curadoria Inteligente de Produtos Globais
+      </div>
+      <small>Protótipo Full-Stack UI/UX · Cupom demonstrativo: <code>WINCY15</code></small>
+    </div>
+  </footer>
+
+  <!-- MODAL APPLE-STYLE (QUICK VIEW DO PRODUTO) -->
+  <div class="modal-backdrop" id="productModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close" id="closeModalBtn" aria-label="Fechar">✕</button>
+      <div class="modal-grid" id="modalBody"></div>
+    </div>
+  </div>
+
+  <!-- DRAWER FLUTUANTE DA SACOLA (CARRINHO) -->
+  <div class="drawer-backdrop" id="cartDrawer" hidden>
+    <aside class="drawer-panel">
+      <div class="drawer-head">
+        <h3>Sua Sacola Wincy</h3>
+        <button class="modal-close" id="closeCartBtn" aria-label="Fechar sacola">✕</button>
+      </div>
+
+      <div class="free-ship-bar">
+        <div id="freeShipText">Faltam <b>R$ 199,00</b> para Frete Grátis Choice</div>
+        <div class="ship-track"><div class="ship-fill" id="freeShipFill"></div></div>
+      </div>
+
+      <div class="drawer-items" id="cartItems"></div>
+
+      <div class="drawer-foot">
+        <div class="coupon-row">
+          <input id="couponInput" type="text" placeholder="Cupom (ex.: WINCY15)" />
+          <button id="applyCouponBtn">Aplicar</button>
+        </div>
+        <div class="totals">
+          <div><span>Subtotal</span><b id="cartSubtotal">R$ 0,00</b></div>
+          <div id="discountRow" hidden><span>Desconto (WINCY15)</span><b class="mint" id="cartDiscount">- R$ 0,00</b></div>
+          <div class="total-final"><span>Total estimado</span><strong id="cartTotal">R$ 0,00</strong></div>
+        </div>
+        <button class="btn-primary full" id="checkoutBtn">Finalizar Pedido Curado →</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- BOTÃO & POPUP FLUTUANTE DA WINCY IA -->
+  <button class="ai-fab" id="aiFab" title="Assistente Wincy IA">
+    <span>✨</span> Wincy IA
+  </button>
+  <div class="ai-box" id="aiBox" hidden>
+    <div class="ai-head">
+      <div><strong>Wincy IA · Personal Shopper</strong><small>Curadoria instantânea</small></div>
+      <button class="modal-close sm" id="closeAiBtn">✕</button>
+    </div>
+    <div class="ai-msgs" id="aiMsgs">
+      <div class="ai-msg bot">Olá! Sou a <b>Wincy IA</b>. Me diga o que você procura (ex.: <i>"fone bom até 250"</i>, <i>"setup gamer"</i> ou <i>"presente"</i>) que eu filtro os melhores achados pra você!</div>
+    </div>
+    <div class="ai-chips">
+      <button data-ai="fone">🎧 Melhor fone</button>
+      <button data-ai="setup">⌨️ Setup PC</button>
+      <button data-ai="barato">💸 Até R$ 200</button>
+    </div>
+    <form class="ai-form" id="aiForm">
+      <input id="aiInput" type="text" placeholder="Pergunte à Wincy IA..." autocomplete="off" />
+      <button type="submit">→</button>
+    </form>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast" hidden></div>
+
+  <script>
+// Catálogo estruturado no padrão oficial AliExpress Affiliates API (10 produtos reais curados)
+const PRODUCTS = [
+  {
+    id: "AE-1005001",
+    title: "Headphone ANC Pro 48dB Bluetooth 5.4 Hi-Res",
+    category: "Áudio & Tech",
+    price: 249.0,
+    oldPrice: 429.0,
+    rating: 4.9,
+    sold: "4.8 mil+",
+    delivery: "7–10 dias · Choice",
+    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85",
+    variants: ["Preto Fosco", "Titânio Prata", "Azul Meia-Noite"],
+    specs: ["Cancelamento ativo híbrido de 48dB", "Bateria de até 70h com carga rápida USB-C", "Conexão multiponto (Notebook + Celular)"],
+    tags: ["fone", "anc", "bluetooth", "audio", "musica"]
+  },
+  {
+    id: "AE-1005002",
+    title: "Smartwatch Ultra AMOLED 1.43\" GPS + Chamadas",
+    category: "Wearables",
+    price: 189.9,
+    oldPrice: 349.0,
+    rating: 4.8,
+    sold: "11 mil+",
+    delivery: "8–12 dias · Choice",
+    image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=800&q=85",
+    variants: ["Grafite", "Laranja Alpine", "Prata"],
+    specs: ["Tela AMOLED 60Hz com Always-On Display", "Resistência 5ATM + 120 modos esportivos", "Bateria para até 12 dias de uso real"],
+    tags: ["relogio", "smartwatch", "wearable", "gps", "presente"]
+  },
+  {
+    id: "AE-1005003",
+    title: "Teclado Mecânico 75% Gasket Wireless Hot-Swap",
+    category: "Setup & PC",
+    price: 279.0,
+    oldPrice: 459.0,
+    rating: 4.9,
+    sold: "3.2 mil+",
+    delivery: "8–11 dias · Choice",
+    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=800&q=85",
+    variants: ["Switch Linear Cream", "Switch Tactile Brown"],
+    specs: ["Tri-mode: Bluetooth 5.3, 2.4GHz e Cabo USB-C", "Estrutura Gasket com espuma acústica (som cremoso)", "Keycaps PBT Double-Shot + RGB configurável"],
+    tags: ["teclado", "setup", "gamer", "pc", "mecanico"]
+  },
+  {
+    id: "AE-1005004",
+    title: "Mouse Ultraleve 49g Sensor PAW3395 26K DPI",
+    category: "Setup & PC",
+    price: 164.0,
+    oldPrice: 289.0,
+    rating: 4.9,
+    sold: "6.4 mil+",
+    delivery: "7–10 dias · Choice",
+    image: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?auto=format&fit=crop&w=800&q=85",
+    variants: ["Branco Polar", "Preto Obsidian", "Coral Wincy"],
+    specs: ["Sensor topo de linha PAW3395 sem delay", "Peso pena de 49g + skates 100% PTFE", "Bateria 65h com dongle 2.4GHz incluso"],
+    tags: ["mouse", "setup", "gamer", "pc", "barato"]
+  },
+  {
+    id: "AE-1005005",
+    title: "Fone TWS Studio Pro com Estojo Smart & LDAC",
+    category: "Áudio & Tech",
+    price: 139.0,
+    oldPrice: 239.0,
+    rating: 4.8,
+    sold: "9.1 mil+",
+    delivery: "7–11 dias · Choice",
+    image: "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?auto=format&fit=crop&w=800&q=85",
+    variants: ["Branco Pérola", "Preto Carbono"],
+    specs: ["Áudio Hi-Res LDAC + Modo Transparência", "4 microfones com redução de ruído em chamadas", "IPX5 resistente a suor e chuva leve"],
+    tags: ["fone", "tws", "barato", "audio", "presente"]
+  },
+  {
+    id: "AE-1005006",
+    title: "Caixa de Som Bluetooth 30W 360° IPX7 Bass+",
+    category: "Áudio & Tech",
+    price: 179.0,
+    oldPrice: 299.0,
+    rating: 4.8,
+    sold: "5.5 mil+",
+    delivery: "8–12 dias · Choice",
+    image: "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=800&q=85",
+    variants: ["Preto", "Azul Marinho", "Cinza Urbano"],
+    specs: ["30W RMS com radiadores passivos duplos", "À prova d'água IPX7 — perfeita para piscina", "Até 24h de reprodução contínua"],
+    tags: ["caixa", "som", "bluetooth", "audio", "barato"]
+  },
+  {
+    id: "AE-1005007",
+    title: "SSD Portátil NVMe 1TB USB 3.2 1050MB/s Alumínio",
+    category: "Setup & PC",
+    price: 329.0,
+    oldPrice: 499.0,
+    rating: 4.9,
+    sold: "2.9 mil+",
+    delivery: "7–10 dias · Choice",
+    image: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?auto=format&fit=crop&w=800&q=85",
+    variants: ["512GB", "1TB (Mais vendido)", "2TB"],
+    specs: ["Transferência real até 1050MB/s para vídeos 4K", "Corpo em alumínio dissipador + cabo USB-C/A", "Compatível com Windows, Mac, Android e PS5"],
+    tags: ["ssd", "setup", "pc", "armazenamento"]
+  },
+  {
+    id: "AE-1005008",
+    title: "Mini Drone 4K Dobrável com Estabilização & 2 Baterias",
+    category: "Casa & Criadores",
+    price: 369.0,
+    oldPrice: 599.0,
+    rating: 4.7,
+    sold: "2.1 mil+",
+    delivery: "9–13 dias · Choice",
+    image: "https://images.unsplash.com/photo-1507582020474-9a35b7d455d9?auto=format&fit=crop&w=800&q=85",
+    variants: ["Kit 2 Baterias + Case", "Kit 3 Baterias"],
+    specs: ["Câmera 4K estabilizada + transmissão ao vivo Wi-Fi", "Abaixo de 249g, dobrável e fácil de pilotar", "Retorno automático com 1 clique"],
+    tags: ["drone", "video", "criadores", "camera"]
+  },
+  {
+    id: "AE-1005009",
+    title: "Câmera de Ação 4K 60fps Tela Dupla + Kit Acessórios",
+    category: "Casa & Criadores",
+    price: 289.0,
+    oldPrice: 479.0,
+    rating: 4.8,
+    sold: "3.7 mil+",
+    delivery: "8–12 dias · Choice",
+    image: "https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?auto=format&fit=crop&w=800&q=85",
+    variants: ["Kit Completo 18 peças", "Câmera + Case Estanque"],
+    specs: ["Estabilização eletrônica EIS 6 eixos", "Tela frontal para vlog/Reels + traseira touch", "Case à prova d'água até 30 metros incluso"],
+    tags: ["camera", "video", "criadores", "reels"]
+  },
+  {
+    id: "AE-1005010",
+    title: "Luminária LED Bar de Monitor c/ Controle Sem Fio",
+    category: "Casa & Criadores",
+    price: 119.0,
+    oldPrice: 199.0,
+    rating: 4.9,
+    sold: "7.8 mil+",
+    delivery: "7–10 dias · Choice",
+    image: "https://images.unsplash.com/photo-1513506003901-1e6a229e2d15?auto=format&fit=crop&w=800&q=85",
+    variants: ["Preto Alumínio", "Preto + RGB Traseiro"],
+    specs: ["Iluminação assimétrica sem reflexo na tela", "Controle giratório sem fio para brilho e temperatura", "Índice CRI Ra>95 para conforto visual à noite"],
+    tags: ["luminaria", "setup", "casa", "barato", "presente"]
+  }
+];
+
+const FREE_SHIP_TARGET = 199;
+let state = {
+  category: "Todos",
+  search: "",
+  sort: "featured",
+  onlyFavs: false,
+  favs: JSON.parse(localStorage.getItem("wincy_favs") || "[]"),
+  cart: JSON.parse(localStorage.getItem("wincy_cart") || "[]"),
+  coupon: localStorage.getItem("wincy_coupon") || ""
+};
+
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const pctOff = (p) => Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100);
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.hidden = false;
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => { t.hidden = true; }, 2600);
+}
+
+function saveState() {
+  localStorage.setItem("wincy_favs", JSON.stringify(state.favs));
+  localStorage.setItem("wincy_cart", JSON.stringify(state.cart));
+  localStorage.setItem("wincy_coupon", state.coupon);
+}
+
+function getFilteredProducts() {
+  const q = state.search.trim().toLowerCase();
+  let list = PRODUCTS.filter((p) => {
+    if (state.onlyFavs && !state.favs.includes(p.id)) return false;
+    if (state.category !== "Todos" && p.category !== state.category) return false;
+    if (q) {
+      const hay = `${p.title} ${p.category} ${p.tags.join(" ")} ${p.specs.join(" ")}`.toLowerCase();
+      return hay.includes(q);
+    }
+    return true;
+  });
+  if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
+  if (state.sort === "discount-desc") list.sort((a, b) => pctOff(b) - pctOff(a));
+  if (state.sort === "rating-desc") list.sort((a, b) => b.rating - a.rating);
+  return list;
+}
+
+function renderProducts() {
+  const grid = document.getElementById("productGrid");
+  const empty = document.getElementById("emptyState");
+  const items = getFilteredProducts();
+
+  if (!items.length) {
+    grid.innerHTML = "";
+    empty.hidden = false;
+    return;
+  }
+  empty.hidden = true;
+
+  grid.innerHTML = items.map((p) => {
+    const isFav = state.favs.includes(p.id);
+    const parcela = brl(p.price / 6);
+    return `
+      <article class="p-card">
+        <div class="p-media" onclick="openModal('${p.id}')">
+          <img src="${p.image}" alt="${p.title}" loading="lazy" />
+          <div class="p-badges">
+            <span class="p-discount">-${pctOff(p)}%</span>
+            <span class="p-choice">Choice</span>
+          </div>
+          <button class="p-fav ${isFav ? "active" : ""}" onclick="event.stopPropagation(); toggleFav('${p.id}')" title="Favoritar">
+            ${isFav ? "❤️" : "🤍"}
+          </button>
+        </div>
+        <div class="p-body">
+          <span class="p-cat">${p.category}</span>
+          <h3 class="p-title" onclick="openModal('${p.id}')">${p.title}</h3>
+          <div class="p-rating"><b>★ ${p.rating.toFixed(1)}</b> · ${p.sold} vendidos · ${p.delivery}</div>
+          <div class="p-price-block">
+            <div class="p-old">${brl(p.oldPrice)}</div>
+            <div class="p-price-row">
+              <span class="p-price">${brl(p.price)}</span>
+              <span class="p-ship">Frete Grátis</span>
+            </div>
+            <div class="p-inst">ou 6x de ${parcela} sem juros</div>
+          </div>
+          <div class="p-actions">
+            <button class="btn-add" onclick="addToCart('${p.id}')">+ Sacola</button>
+            <button class="btn-view" onclick="openModal('${p.id}')">Ver</button>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+}
+
+function toggleFav(id) {
+  if (state.favs.includes(id)) {
+    state.favs = state.favs.filter((x) => x !== id);
+    showToast("Removido dos favoritos");
+  } else {
+    state.favs.push(id);
+    showToast("❤️ Salvo nos seus favoritos Wincy!");
+  }
+  saveState();
+  updateCounters();
+  renderProducts();
+}
+
+function addToCart(id, variant) {
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p) return;
+  const v = variant || p.variants[0];
+  const existing = state.cart.find((c) => c.id === id && c.variant === v);
+  if (existing) existing.qty += 1;
+  else state.cart.push({ id, variant: v, qty: 1 });
+  saveState();
+  updateCounters();
+  renderCart();
+  showToast(`🛍️ ${p.title.slice(0, 28)}... adicionado à sacola!`);
+}
+
+function changeQty(idx, delta) {
+  state.cart[idx].qty += delta;
+  if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+  saveState();
+  updateCounters();
+  renderCart();
+}
+
+function updateCounters() {
+  document.getElementById("favCount").textContent = state.favs.length;
+  const totalQty = state.cart.reduce((acc, c) => acc + c.qty, 0);
+  document.getElementById("cartCount").textContent = totalQty;
+}
+
+function renderCart() {
+  const box = document.getElementById("cartItems");
+  if (!state.cart.length) {
+    box.innerHTML = `<div class="empty-state"><p>Sua sacola está vazia.</p><small>Escolha um dos 10 achados verificados!</small></div>`;
+  } else {
+    box.innerHTML = state.cart.map((c, idx) => {
+      const p = PRODUCTS.find((x) => x.id === c.id);
+      return `
+        <div class="c-item">
+          <img src="${p.image}" alt="${p.title}" />
+          <div class="c-info">
+            <b>${p.title}</b>
+            <div style="font-size:11.5px;color:#64748B">${c.variant}</div>
+            <small>${brl(p.price * c.qty)}</small>
+          </div>
+          <div class="qty-ctrl">
+            <button onclick="changeQty(${idx}, -1)">−</button>
+            <span>${c.qty}</span>
+            <button onclick="changeQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  const subtotal = state.cart.reduce((acc, c) => {
+    const p = PRODUCTS.find((x) => x.id === c.id);
+    return acc + (p ? p.price * c.qty : 0);
+  }, 0);
+  const discount = state.coupon === "WINCY15" ? subtotal * 0.15 : 0;
+  const total = Math.max(0, subtotal - discount);
+
+  document.getElementById("cartSubtotal").textContent = brl(subtotal);
+  document.getElementById("discountRow").hidden = discount <= 0;
+  document.getElementById("cartDiscount").textContent = `- ${brl(discount)}`;
+  document.getElementById("cartTotal").textContent = brl(total);
+
+  const pct = Math.min(100, (subtotal / FREE_SHIP_TARGET) * 100);
+  document.getElementById("freeShipFill").style.width = `${pct}%`;
+  document.getElementById("freeShipText").innerHTML = subtotal >= FREE_SHIP_TARGET
+    ? `🎉 <b>Parabéns!</b> Você ganhou <b>Frete Grátis Choice</b>!`
+    : `Faltam <b>${brl(FREE_SHIP_TARGET - subtotal)}</b> para Frete Grátis Choice`;
+}
+
+let selectedVariant = "";
+function openModal(id) {
+  const p = PRODUCTS.find((x) => x.id === id);
+  if (!p) return;
+  selectedVariant = p.variants[0];
+  const modal = document.getElementById("productModal");
+  document.getElementById("modalBody").innerHTML = `
+    <img src="${p.image}" alt="${p.title}" />
+    <div>
+      <span class="p-cat">${p.category} · ${p.delivery}</span>
+      <h2 style="font-size:24px;font-weight:900;margin:6px 0 8px;line-height:1.18">${p.title}</h2>
+      <div class="p-rating"><b>★ ${p.rating.toFixed(1)}</b> · ${p.sold} pedidos verificados · ID ${p.id}</div>
+      <div style="margin:14px 0">
+        <span class="p-old">${brl(p.oldPrice)}</span>
+        <div class="p-price-row">
+          <span class="p-price" style="font-size:30px">${brl(p.price)}</span>
+          <span class="p-discount">-${pctOff(p)}%</span>
+        </div>
+        <div class="p-inst">6x de ${brl(p.price / 6)} sem juros · Remessa Conforme inclusa</div>
+      </div>
+      <div style="font-size:12.5px;font-weight:700;color:#475569">Escolha a variante:</div>
+      <div class="variant-row">
+        ${p.variants.map((v, i) => `<button class="var-btn ${i === 0 ? "active" : ""}" onclick="pickVariant(this, '${v}')">${v}</button>`).join("")}
+      </div>
+      <ul class="spec-list">
+        ${p.specs.map((s) => `<li>✓ ${s}</li>`).join("")}
+      </ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn-primary" style="flex:1" onclick="addToCart('${p.id}', selectedVariant); closeModal();">Adicionar à Sacola</button>
+        <button class="btn-glass" onclick="showToast('🔗 Link oficial AliExpress Affiliates pronto para conectar!')">Ver no AliExpress ↗</button>
+      </div>
+    </div>
+  `;
+  modal.hidden = false;
+}
+function pickVariant(btn, val) {
+  selectedVariant = val;
+  btn.parentElement.querySelectorAll(".var-btn").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
+}
+function closeModal() { document.getElementById("productModal").hidden = true; }
+
+// Eventos de UI
+document.getElementById("closeModalBtn").onclick = closeModal;
+document.getElementById("productModal").onclick = (e) => { if (e.target.id === "productModal") closeModal(); };
+document.getElementById("openCartBtn").onclick = () => { renderCart(); document.getElementById("cartDrawer").hidden = false; };
+document.getElementById("closeCartBtn").onclick = () => { document.getElementById("cartDrawer").hidden = true; };
+document.getElementById("cartDrawer").onclick = (e) => { if (e.target.id === "cartDrawer") e.target.hidden = true; };
+
+document.getElementById("searchInput").addEventListener("input", (e) => {
+  state.search = e.target.value;
+  renderProducts();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "/" && document.activeElement.tagName !== "INPUT") {
+    e.preventDefault();
+    document.getElementById("searchInput").focus();
+  }
+  if (e.key === "Escape") {
+    closeModal();
+    document.getElementById("cartDrawer").hidden = true;
+    document.getElementById("aiBox").hidden = true;
+  }
+});
+
+document.querySelectorAll(".cat-pill").forEach((btn) => {
+  btn.onclick = () => {
+    state.onlyFavs = false;
+    document.getElementById("favFilterBtn").classList.remove("active");
+    state.category = btn.dataset.cat;
+    document.querySelectorAll(".cat-pill").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    renderProducts();
+  };
+});
+document.querySelectorAll(".strip-card").forEach((btn) => {
+  btn.onclick = () => {
+    const cat = btn.dataset.quickCat;
+    const pill = [...document.querySelectorAll(".cat-pill")].find((p) => p.dataset.cat === cat);
+    if (pill) pill.click();
+    document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+  };
+});
+document.getElementById("sortSelect").onchange = (e) => { state.sort = e.target.value; renderProducts(); };
+document.getElementById("favFilterBtn").onclick = (e) => {
+  state.onlyFavs = !state.onlyFavs;
+  e.currentTarget.classList.toggle("active", state.onlyFavs);
+  renderProducts();
+  document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
+};
+document.getElementById("resetFiltersBtn").onclick = () => {
+  state.category = "Todos";
+  state.search = "";
+  state.onlyFavs = false;
+  document.getElementById("searchInput").value = "";
+  document.getElementById("favFilterBtn").classList.remove("active");
+  document.querySelectorAll(".cat-pill").forEach((b, i) => b.classList.toggle("active", i === 0));
+  renderProducts();
+};
+document.getElementById("copyCouponBtn").onclick = () => {
+  state.coupon = "WINCY15";
+  saveState();
+  document.getElementById("couponInput").value = "WINCY15";
+  showToast("🎟️ Cupom WINCY15 (15% OFF) aplicado automaticamente!");
+};
+document.getElementById("applyCouponBtn").onclick = () => {
+  const code = document.getElementById("couponInput").value.trim().toUpperCase();
+  if (code === "WINCY15") {
+    state.coupon = code;
+    saveState();
+    renderCart();
+    showToast("🎉 Cupom WINCY15 aplicado: 15% OFF!");
+  } else {
+    showToast("Use o cupom WINCY15 para 15% OFF.");
+  }
+};
+document.getElementById("checkoutBtn").onclick = () => {
+  if (!state.cart.length) return showToast("Adicione pelo menos 1 produto primeiro!");
+  showToast("✅ Pedido curado simulado! Na versão live, redireciona para checkout afiliado.");
+};
+
+// Mouse 3D Tilt no Showcase Flutuante estilo Apple
+const stage = document.getElementById("heroStage");
+const card = document.getElementById("showcaseCard");
+stage.addEventListener("mousemove", (e) => {
+  const r = stage.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width - 0.5;
+  const y = (e.clientY - r.top) / r.height - 0.5;
+  card.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 10}deg)`;
+});
+stage.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; });
+
+// Cronômetro Oferta Relâmpago
+let flashSec = 4 * 3600 + 59 * 60 + 12;
+setInterval(() => {
+  flashSec = Math.max(0, flashSec - 1);
+  const h = String(Math.floor(flashSec / 3600)).padStart(2, "0");
+  const m = String(Math.floor((flashSec % 3600) / 60)).padStart(2, "0");
+  const s = String(flashSec % 60).padStart(2, "0");
+  document.getElementById("flashTimer").textContent = `Termina em ${h}:${m}:${s}`;
+}, 1000);
+
+// Assistente Wincy IA
+const aiBox = document.getElementById("aiBox");
+const aiMsgs = document.getElementById("aiMsgs");
+const toggleAi = () => { aiBox.hidden = !aiBox.hidden; if (!aiBox.hidden) document.getElementById("aiInput").focus(); };
+document.getElementById("aiFab").onclick = toggleAi;
+document.getElementById("openAiFromHero").onclick = () => { aiBox.hidden = false; document.getElementById("aiInput").focus(); };
+document.getElementById("closeAiBtn").onclick = () => { aiBox.hidden = true; };
+
+function askWincyAi(q) {
+  const text = q.trim();
+  if (!text) return;
+  aiMsgs.innerHTML += `<div class="ai-msg user">${text}</div>`;
+  const low = text.toLowerCase();
+  let matches = PRODUCTS.filter((p) => {
+    if (low.includes("barato") || low.includes("200")) return p.price <= 200;
+    return `${p.title} ${p.category} ${p.tags.join(" ")}`.toLowerCase().split(" ").some((w) => low.includes(w) && w.length > 2);
+  });
+  if (!matches.length) matches = PRODUCTS.slice(0, 3);
+  const reply = matches.slice(0, 3).map((p) => `• <b>${p.title}</b> (${brl(p.price)})`).join("<br>");
+  aiMsgs.innerHTML += `<div class="ai-msg bot">Separei os melhores achados Choice pra você:<br><br>${reply}<br><br>Já filtrei na tela! Use <b>WINCY15</b> para 15% OFF.</div>`;
+  aiMsgs.scrollTop = aiMsgs.scrollHeight;
+  if (low.includes("fone")) { state.search = "fone"; renderProducts(); }
+  else if (low.includes("setup") || low.includes("gamer")) { state.category = "Setup & PC"; renderProducts(); }
+  else if (low.includes("barato") || low.includes("200")) { state.sort = "price-asc"; renderProducts(); }
+}
+
+document.getElementById("aiForm").onsubmit = (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("aiInput");
+  askWincyAi(inp.value);
+  inp.value = "";
+};
+document.querySelectorAll(".ai-chips button").forEach((b) => { b.onclick = () => askWincyAi(b.dataset.ai); });
+
+// Init
+updateCounters();
+renderProducts();
+renderCart();
+
+</script>
+</body>
+</html>
