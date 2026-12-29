@@ -70,13 +70,9 @@
       <div class="hero-center">
         <span class="kicker">WINCY · COLEÇÃO 26</span>
 
-        <!-- TÍTULO EDITORIAL COM MINIATURA EMBUTIDA QUE REAGE AO SCROLL (REEL 4) -->
+        <!-- TÍTULO EDITORIAL LIMPO E DE ALTO CONTRASTE -->
         <h1 class="editorial-title">
-          Objetos que
-          <span class="inline-tile" id="inlineHeroTile" title="Clique para ver o destaque">
-            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=400&q=80" alt="Destaque Wincy" />
-          </span>
-          elevam<br />
+          Objetos que elevam<br />
           <em>o seu dia, sem ruído.</em>
         </h1>
 
@@ -329,6 +325,37 @@
       </div>
     </div>
   </section>
+
+  <!-- JANELA FLUTUANTE PROMOCIONAL EM VIDRO LÍQUIDO (1 ITEM EM DESTAQUE, SEM TAMPAR A TELA) -->
+  <aside class="promo-float liquid-glass" id="promoFloat" aria-label="Oferta em destaque">
+    <span class="glass-prism-ring" aria-hidden="true"></span>
+    <div class="promo-head">
+      <span class="promo-live"><span class="promo-pulse"></span> OFERTA · −25%</span>
+      <span class="promo-timer" id="promoTimer">02:48:19</span>
+      <button class="promo-close" id="closePromoBtn" aria-label="Minimizar oferta" title="Minimizar">✕</button>
+    </div>
+    <div class="promo-body" onclick="openProduct('AE-1005001')">
+      <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=320&q=85" alt="Headphone ANC 48dB" />
+      <div class="promo-info">
+        <small>DESTAQUE DO DIA</small>
+        <strong>Headphone ANC 48dB</strong>
+        <div class="promo-prices">
+          <s>R$ 329</s>
+          <b>R$ 249</b>
+        </div>
+      </div>
+    </div>
+    <div class="promo-foot">
+      <button class="promo-btn-ghost" onclick="openProduct('AE-1005001')">Detalhes</button>
+      <button class="promo-btn-hot" onclick="addToCart('AE-1005001')">+ Pegar oferta</button>
+    </div>
+  </aside>
+
+  <!-- PÍLULA DISCRETA PARA REABRIR A OFERTA SE MINIMIZADA -->
+  <button class="promo-pill liquid-glass" id="reopenPromoBtn" hidden>
+    <span class="promo-pulse"></span>
+    <span>Oferta −25%</span>
+  </button>
 
   <!-- JANELA FLUTUANTE ARRASTÁVEL DA SACOLA -->
   <div class="float-window liquid-glass" id="cartWindow" hidden>

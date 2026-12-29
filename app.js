@@ -387,7 +387,31 @@ function cycleTheme() {
 const heroCard = document.getElementById("heroFlipCard");
 heroCard.onclick = (e) => { if (!e.target.closest("button")) heroCard.classList.toggle("flipped"); };
 document.getElementById("flipHeroBtn").onclick = () => heroCard.classList.toggle("flipped");
-document.getElementById("inlineHeroTile").onclick = () => openProduct("AE-1005001");
+
+// Janela flutuante promocional (minimizar/reabrir + timer regressivo sutil)
+const promoFloat = document.getElementById("promoFloat");
+const reopenPromoBtn = document.getElementById("reopenPromoBtn");
+const promoTimer = document.getElementById("promoTimer");
+if (promoFloat && reopenPromoBtn) {
+  document.getElementById("closePromoBtn").onclick = () => {
+    promoFloat.hidden = true;
+    reopenPromoBtn.hidden = false;
+  };
+  reopenPromoBtn.onclick = () => {
+    reopenPromoBtn.hidden = true;
+    promoFloat.hidden = false;
+  };
+}
+if (promoTimer) {
+  let promoSecs = 2 * 3600 + 48 * 60 + 19;
+  setInterval(() => {
+    promoSecs = promoSecs > 0 ? promoSecs - 1 : 2 * 3600 + 59 * 60;
+    const h = String(Math.floor(promoSecs / 3600)).padStart(2, "0");
+    const m = String(Math.floor((promoSecs % 3600) / 60)).padStart(2, "0");
+    const s = String(promoSecs % 60).padStart(2, "0");
+    promoTimer.textContent = `${h}:${m}:${s}`;
+  }, 1000);
+}
 
 // Debounce animado na busca (Reel 3 — The Hidden System!)
 let searchTimer = null;

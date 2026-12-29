@@ -75,14 +75,33 @@ body {
   transition: background 0.45s ease;
 }
 
-/* SOL VIBRANTE NO TOPO -> DIMINUI A LUZ E ENTRA DEGRADÊ CHAMATIVO CONFORME O SCROLL */
+/* SOL VIBRANTE + DEGRADÊ SUPERIOR CHAMATIVO -> EVOLUI SUAVEMENTE NO SCROLL */
 .solar-stage {
   position: fixed;
   inset: 0;
   z-index: -2;
   pointer-events: none;
   overflow: hidden;
-  background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 55%, var(--bg-bot) 100%);
+  background:
+    radial-gradient(ellipse 110% 42% at 50% -6%, var(--veil-1) 0%, var(--veil-2) 34%, transparent 72%),
+    linear-gradient(180deg, var(--bg-mid) 0%, var(--bg-top) 28%, var(--bg-mid) 68%, var(--bg-bot) 100%);
+}
+.solar-stage::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 360px;
+  background: linear-gradient(
+    180deg,
+    var(--veil-1) 0%,
+    var(--veil-2) 36%,
+    var(--veil-3) 68%,
+    transparent 100%
+  );
+  opacity: calc(0.86 - var(--scroll, 0) * 0.25);
+  will-change: opacity;
 }
 .sun-orb {
   position: absolute;
@@ -650,6 +669,191 @@ body {
 .faq-list details { border-bottom: 1px solid var(--line); padding: 10px 0; font-size: 13.5px; }
 .faq-list summary { font-weight: 700; cursor: pointer; }
 .faq-list p { margin-top: 6px; color: var(--ink-soft); }
+
+/* JANELA FLUTUANTE PROMOCIONAL EM VIDRO LÍQUIDO (COMPACTA, TRANSLÚCIDA E INTERATIVA) */
+.promo-float {
+  position: fixed;
+  left: 22px;
+  bottom: 94px;
+  z-index: 60;
+  width: 292px;
+  max-width: calc(100vw - 32px);
+  border-radius: 24px;
+  padding: 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.14) 55%,
+    rgba(255, 190, 145, 0.22) 100%
+  );
+  backdrop-filter: blur(24px) saturate(250%) brightness(1.06);
+  -webkit-backdrop-filter: blur(24px) saturate(250%) brightness(1.06);
+  animation: promoSlideIn 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  transition: transform 0.28s cubic-bezier(0.2, 0.85, 0.25, 1), box-shadow 0.28s ease;
+}
+.promo-float[hidden] { display: none; }
+.promo-float:hover {
+  transform: translateY(-5px) scale(1.015);
+  box-shadow:
+    inset 0 2px 1.5px rgba(255, 255, 255, 1),
+    inset 0 -2px 3px rgba(255, 77, 0, 0.24),
+    0 26px 54px -16px rgba(255, 77, 0, 0.36);
+}
+@keyframes promoSlideIn {
+  from { opacity: 0; transform: translateY(24px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.promo-head {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.promo-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #fff;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  padding: 4px 9px;
+  border-radius: 999px;
+  box-shadow: 0 6px 14px -4px rgba(255, 77, 0, 0.65);
+}
+.promo-pulse {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: #FFF6CC;
+  box-shadow: 0 0 0 0 rgba(255, 246, 204, 0.9);
+  animation: pulseRing 1.8s infinite;
+}
+@keyframes pulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(255, 246, 204, 0.85); }
+  70% { box-shadow: 0 0 0 7px rgba(255, 246, 204, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 246, 204, 0); }
+}
+.promo-timer {
+  font-family: "Space Grotesk", monospace;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  opacity: 0.78;
+}
+.promo-close {
+  border: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.55);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.promo-close:hover { background: rgba(255, 255, 255, 0.92); transform: rotate(90deg); }
+.promo-body {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  cursor: pointer;
+}
+.promo-body img {
+  width: 66px;
+  height: 66px;
+  border-radius: 16px;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 10px 22px -10px rgba(18, 14, 13, 0.32);
+  transition: transform 0.3s ease;
+}
+.promo-float:hover .promo-body img { transform: scale(1.07) rotate(-2deg); }
+.promo-info { flex: 1; min-width: 0; }
+.promo-info small {
+  display: block;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  color: var(--accent);
+}
+.promo-info strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 800;
+  color: var(--ink);
+  margin: 2px 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.promo-prices { display: flex; align-items: baseline; gap: 7px; }
+.promo-prices s { font-size: 12px; color: var(--ink-soft); opacity: 0.72; }
+.promo-prices b { font-family: "Space Grotesk", sans-serif; font-size: 18px; font-weight: 700; color: var(--ink); }
+.promo-foot {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 0.85fr 1.15fr;
+  gap: 7px;
+}
+.promo-btn-ghost {
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  background: rgba(255, 255, 255, 0.56);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease;
+}
+.promo-btn-ghost:hover { background: rgba(255, 255, 255, 0.92); transform: translateY(-1px); }
+.promo-btn-hot {
+  height: 34px;
+  border-radius: 999px;
+  border: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -6px rgba(255, 77, 0, 0.65);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+.promo-btn-hot:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+.promo-pill {
+  position: fixed;
+  left: 22px;
+  bottom: 94px;
+  z-index: 60;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+.promo-pill[hidden] { display: none; }
+.promo-pill:hover { transform: translateY(-3px) scale(1.04); }
+.promo-pill .promo-pulse { background: var(--accent); }
 
 /* JANELA FLUTUANTE ARRASTÁVEL */
 .float-window { position: fixed; right: 24px; bottom: 98px; z-index: 70; width: 356px; max-width: calc(100vw - 24px); border-radius: 26px; overflow: hidden; display: flex; flex-direction: column; }
