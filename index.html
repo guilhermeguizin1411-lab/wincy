@@ -3,122 +3,286 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Wincy — Catálogo</title>
+  <title>Wincy — Loja &amp; Catálogo</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body data-theme="peach">
-  <!-- FUNDO MESH / TIE-DYE ORGÂNICO VIVO -->
+<body data-theme="marfim">
+  <!-- FUNDO TIE-DYE SUAVE & LIMPO -->
   <div class="mesh-canvas" aria-hidden="true">
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
-    <div class="orb orb-4"></div>
-    <div class="grain"></div>
   </div>
 
-  <!-- BARRA SUPERIOR MINIMALISTA FLUTUANTE -->
+  <!-- BARRA SUPERIOR MINIMALISTA -->
   <header class="top-nav">
-    <a href="#vitrine" class="brand" aria-label="Wincy">
+    <a href="#" class="brand" onclick="goPage('home'); return false;" aria-label="Wincy">
       <img src="assets/wincy-logo-icon.png" alt="Logo Wincy" class="brand-logo" />
       <span class="brand-name">Wincy</span>
     </a>
 
     <div class="search-pill">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-      <input id="searchInput" type="search" placeholder="Buscar no catálogo..." autocomplete="off" />
+      <input id="searchInput" type="search" placeholder="Buscar no catálogo Wincy..." autocomplete="off" />
     </div>
 
     <div class="top-right">
-      <button class="pill-btn" id="themeCycleBtn" title="Mudar degradê tie-dye">
+      <button class="pill-btn" id="themeCycleBtn" title="Alternar cor do degradê">
         <span class="theme-dot"></span>
-        <span id="themeLabel">Solar</span>
+        <span id="themeLabel">Marfim</span>
       </button>
     </div>
   </header>
 
-  <!-- HERO EDITORIAL LIMPO + PEÇA 3D QUE MEXE E VIRA -->
-  <section class="hero" id="vitrine">
-    <div class="hero-left">
-      <span class="kicker">WINCY · COLEÇÃO 26</span>
-      <h1>
-        Curadoria limpa.<br />
-        <span class="ink-fade">Sem ruído.</span>
-      </h1>
-      <p class="lead">
-        Dez objetos selecionados com design, funcionalidade e preço direto — em uma vitrine feita para você explorar, girar e escolher sem pressa.
-      </p>
-      <div class="hero-actions">
-        <a href="#catalogo" class="btn-magnetic primary" data-magnetic>
-          Explorar catálogo
-          <span>↓</span>
-        </a>
-        <button class="btn-magnetic ghost" id="flipHeroBtn" data-magnetic>
-          ↻ Virar destaque 3D
-        </button>
+  <!-- ==================== PÁGINA 1: VITRINE & CATÁLOGO ==================== -->
+  <div class="page active" id="page-home">
+    <section class="hero" id="vitrine">
+      <div class="hero-left">
+        <span class="kicker">WINCY · CATÁLOGO 26</span>
+        <h1>
+          Curadoria limpa.<br />
+          <span class="ink-fade">Sem ruído.</span>
+        </h1>
+        <p class="lead">
+          Dez produtos selecionados com design, qualidade e preço direto — explore, vire os cards em 3D, calcule o frete na hora e finalize com transparência.
+        </p>
+        <div class="hero-actions">
+          <button class="btn-magnetic primary" onclick="document.getElementById('catalogo').scrollIntoView({behavior:'smooth'})">
+            Ver catálogo <span>↓</span>
+          </button>
+          <button class="btn-magnetic ghost" id="flipHeroBtn">
+            ↻ Virar destaque 3D
+          </button>
+        </div>
       </div>
-    </div>
 
-    <div class="hero-right" id="heroStage">
-      <div class="hero-flip-wrap" id="heroFlipCard">
-        <!-- Frente do destaque 3D -->
-        <div class="hero-face hero-front">
-          <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Headphone ANC Pro" />
-          <div class="hero-caption">
-            <div>
-              <small>EM DESTAQUE</small>
-              <strong>Headphone ANC 48dB</strong>
+      <div class="hero-right" id="heroStage">
+        <div class="hero-flip-wrap" id="heroFlipCard">
+          <div class="hero-face hero-front">
+            <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=85" alt="Headphone ANC 48dB" />
+            <div class="hero-caption">
+              <div>
+                <small>DESTAQUE</small>
+                <strong>Headphone ANC 48dB</strong>
+              </div>
+              <span class="price-tag">R$ 249</span>
             </div>
-            <span class="price-tag">R$ 249</span>
+          </div>
+          <div class="hero-face hero-back">
+            <span class="kicker">DETALHES</span>
+            <h3>Headphone ANC 48dB</h3>
+            <ul>
+              <li>Cancelamento ativo híbrido 48dB</li>
+              <li>70 horas de bateria · USB-C</li>
+              <li>Bluetooth 5.4 multiponto</li>
+            </ul>
+            <div class="back-foot">
+              <strong>R$ 249,00</strong>
+              <div style="display:flex;gap:8px">
+                <button class="btn-magnetic ghost sm" onclick="openProduct('AE-1005001')">Ver página</button>
+                <button class="btn-magnetic primary sm" onclick="addToCart('AE-1005001')">+ Sacola</button>
+              </div>
+            </div>
           </div>
         </div>
-        <!-- Verso do destaque 3D -->
-        <div class="hero-face hero-back">
-          <span class="kicker">ESPECIFICAÇÕES</span>
-          <h3>Headphone ANC Pro 48dB</h3>
-          <ul>
-            <li>Cancelamento ativo híbrido 48dB</li>
-            <li>70 horas de bateria · USB-C</li>
-            <li>Bluetooth 5.4 multiponto</li>
-          </ul>
-          <div class="back-foot">
-            <strong>R$ 249,00</strong>
-            <button class="btn-magnetic primary sm" onclick="addToCart('AE-1005001')">+ Sacola</button>
-          </div>
+        <div class="floating-chip chip-a">✦ 10 produtos reais</div>
+        <div class="floating-chip chip-b">↻ Clique para girar em 3D</div>
+      </div>
+    </section>
+
+    <main class="catalog" id="catalogo">
+      <div class="catalog-top">
+        <div class="filter-bar" id="filterBar">
+          <button class="f-btn active" data-cat="Todos">Todos</button>
+          <button class="f-btn" data-cat="Áudio">Áudio</button>
+          <button class="f-btn" data-cat="Setup">Setup</button>
+          <button class="f-btn" data-cat="Wearables">Wearables</button>
+          <button class="f-btn" data-cat="Criadores">Criadores</button>
         </div>
+        <select id="sortSelect" class="sort-clean" aria-label="Ordenar">
+          <option value="featured">Ordem: Wincy</option>
+          <option value="price-asc">Menor preço</option>
+          <option value="price-desc">Maior preço</option>
+        </select>
       </div>
 
-      <div class="floating-chip chip-a">✦ 10 itens selecionados</div>
-      <div class="floating-chip chip-b">↻ Passe o mouse &amp; vire os cards</div>
+      <div class="grid" id="productGrid"></div>
+      <div class="empty" id="emptyState" hidden>
+        <p>Nenhum produto encontrado para esse filtro.</p>
+        <button class="btn-magnetic primary sm" id="resetBtn">Ver todos</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== PÁGINA 2: DETALHES DO PRODUTO + FRETE CEP ==================== -->
+  <section class="page" id="page-product">
+    <div class="container">
+      <button class="back-link" onclick="goPage('home')">← Voltar ao catálogo</button>
+      <div class="prod-detail" id="productDetailBody"></div>
     </div>
   </section>
 
-  <!-- CATÁLOGO MINIMALISTA COM CARDS 3D QUE VIRAM -->
-  <main class="catalog" id="catalogo">
-    <div class="catalog-top">
-      <div class="filter-bar" id="filterBar">
-        <button class="f-btn active" data-cat="Todos">Todos</button>
-        <button class="f-btn" data-cat="Áudio">Áudio</button>
-        <button class="f-btn" data-cat="Setup">Setup</button>
-        <button class="f-btn" data-cat="Wearables">Wearables</button>
-        <button class="f-btn" data-cat="Criadores">Criadores</button>
+  <!-- ==================== PÁGINA 3: CHECKOUT COMPLETO (ATÉ FINALIZAÇÃO EM ESPERA) ==================== -->
+  <section class="page" id="page-checkout">
+    <div class="container">
+      <button class="back-link" onclick="goPage('home')">← Continuar explorando</button>
+      <div class="checkout-head">
+        <span class="kicker">FINALIZAÇÃO WINCY</span>
+        <h2>Revise seu pedido e calcule o frete</h2>
       </div>
-      <select id="sortSelect" class="sort-clean" aria-label="Ordenar">
-        <option value="featured">Ordem: Wincy</option>
-        <option value="price-asc">Menor preço</option>
-        <option value="price-desc">Maior preço</option>
-      </select>
-    </div>
 
-    <div class="grid" id="productGrid"></div>
+      <div class="checkout-grid">
+        <!-- Coluna Esquerda: Etapas -->
+        <div class="checkout-left">
+          <div class="panel-card">
+            <h3>1. Itens da Sacola</h3>
+            <div id="checkoutItems"></div>
+          </div>
 
-    <div class="empty" id="emptyState" hidden>
-      <p>Nada encontrado para esse filtro.</p>
-      <button class="btn-magnetic primary sm" id="resetBtn">Ver todos</button>
+          <div class="panel-card">
+            <h3>2. Entrega &amp; Cálculo de Frete por Localidade (CEP)</h3>
+            <div class="cep-row">
+              <input id="ckCep" type="text" maxlength="9" placeholder="Digite seu CEP (ex.: 72850-000)" />
+              <button class="btn-magnetic primary sm" id="ckCalcCepBtn">Calcular frete</button>
+            </div>
+            <div class="cep-result" id="ckCepResult" hidden></div>
+
+            <div class="form-2col" style="margin-top:14px">
+              <input id="ckNome" type="text" placeholder="Nome completo" />
+              <input id="ckEmail" type="email" placeholder="E-mail para acompanhamento" />
+              <input id="ckRua" type="text" placeholder="Endereço / Quadra / Rua" />
+              <input id="ckCidade" type="text" placeholder="Cidade - UF (preenchido pelo CEP)" />
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <h3>3. Pagamento <span class="wait-badge">Em espera · Integração futura</span></h3>
+            <div class="pay-options">
+              <label class="pay-opt active"><input type="radio" name="pay" checked /> <b>Pix</b> <small>QR Code será ativado na próxima fase</small></label>
+              <label class="pay-opt"><input type="radio" name="pay" /> <b>Cartão de Crédito</b> <small>Até 6x sem juros (gateway em espera)</small></label>
+              <label class="pay-opt"><input type="radio" name="pay" /> <b>Boleto</b> <small>Vencimento em 2 dias úteis</small></label>
+            </div>
+            <div class="wait-note">
+              ℹ️ Fluxo completo até a revisão final. Nenhum QR Code ou cobrança real é gerado nesta prévia.
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Resumo -->
+        <aside class="checkout-right">
+          <div class="panel-card sticky-summary">
+            <h3>Resumo do Pedido</h3>
+            <div class="fw-coupon" style="margin:12px 0">
+              <input id="ckCoupon" type="text" placeholder="Cupom (ex.: WINCY15)" />
+              <button id="ckApplyCouponBtn">Aplicar</button>
+            </div>
+            <div class="sum-lines">
+              <div><span>Subtotal</span><b id="ckSubtotal">R$ 0,00</b></div>
+              <div><span>Frete estimado</span><b id="ckShipping">Informe o CEP</b></div>
+              <div id="ckDiscRow" hidden><span>Desconto (WINCY15)</span><b class="mint" id="ckDiscount">- R$ 0,00</b></div>
+              <div class="sum-total"><span>Total</span><strong id="ckTotal">R$ 0,00</strong></div>
+            </div>
+            <button class="btn-magnetic primary full" id="ckFinishBtn" style="margin-top:16px">
+              Finalizar Pedido (Prévia) →
+            </button>
+            <div id="ckSuccessBox" class="success-box" hidden></div>
+          </div>
+        </aside>
+      </div>
     </div>
-  </main>
+  </section>
+
+  <!-- ==================== PÁGINA 4: AJUDA, FEEDBACK & WINCY IA ==================== -->
+  <section class="page" id="page-help">
+    <div class="container">
+      <div class="checkout-head">
+        <span class="kicker">CENTRAL DO CLIENTE · WINCY</span>
+        <h2>Ajuda Inteligente &amp; Feedback</h2>
+      </div>
+
+      <div class="help-grid">
+        <!-- Assistente de Ajuda Wincy IA (NVIDIA Nemotron / Gemini + Fallback Local) -->
+        <div class="panel-card">
+          <div class="ai-top">
+            <div>
+              <h3>✨ Assistente de Ajuda Wincy IA</h3>
+              <small style="color:var(--ink-soft)">Tire dúvidas sobre produtos, frete por região, trocas ou funcionamento do site.</small>
+            </div>
+            <button class="pill-btn" id="toggleApiConfigBtn">⚙️ Chave IA</button>
+          </div>
+
+          <!-- Configuração opcional de Chave NVIDIA Nemotron / Gemini (fica apenas no navegador) -->
+          <div class="api-config" id="apiConfigBox" hidden>
+            <div class="api-row">
+              <select id="aiProvider">
+                <option value="local">Modo Local (Instantâneo · sem chave)</option>
+                <option value="nvidia">NVIDIA API (Nemotron / Llama)</option>
+                <option value="gemini">Google Gemini API (Flash)</option>
+              </select>
+              <input id="aiApiKey" type="password" placeholder="Cole sua chave NVIDIA ou Gemini (salva só no seu navegador)" />
+              <button class="btn-magnetic primary sm" id="saveApiKeyBtn">Salvar</button>
+            </div>
+            <small style="color:var(--ink-soft);display:block;margin-top:6px">
+              Sua chave nunca é enviada para nenhum servidor nosso — fica guardada somente no <code>localStorage</code> local.
+            </small>
+          </div>
+
+          <div class="help-chat" id="helpChatMsgs">
+            <div class="chat-bubble bot">
+              Olá! Sou a assistente de ajuda da <b>Wincy</b>. Posso responder dúvidas sobre <b>frete para sua cidade</b>, <b>garantia</b>, <b>prazos</b>, <b>cupom</b> ou ajudar a escolher um produto do catálogo. Como posso ajudar?
+            </div>
+          </div>
+
+          <div class="help-chips">
+            <button data-q="Como funciona o frete para minha região?">🚚 Como funciona o frete?</button>
+            <button data-q="Qual o cupom de desconto ativo?">🎟️ Cupom de desconto</button>
+            <button data-q="Como funciona troca e garantia?">🛡️ Garantia e trocas</button>
+            <button data-q="Me indique o melhor produto até 200 reais">💡 Indicação até R$ 200</button>
+          </div>
+
+          <form class="help-form" id="helpChatForm">
+            <input id="helpChatInput" type="text" placeholder="Digite sua dúvida sobre o site ou produtos..." autocomplete="off" />
+            <button type="submit" class="btn-magnetic primary sm">Enviar</button>
+          </form>
+        </div>
+
+        <!-- Feedback do Cliente + FAQ -->
+        <div style="display:grid;gap:18px;align-content:start">
+          <div class="panel-card">
+            <h3>💬 Envie seu Feedback</h3>
+            <p style="font-size:13.5px;color:var(--ink-soft);margin-bottom:12px">
+              O que você achou da experiência na Wincy? Sua opinião melhora o catálogo.
+            </p>
+            <div class="stars" id="starRating">
+              <button type="button" data-star="1">★</button>
+              <button type="button" data-star="2">★</button>
+              <button type="button" data-star="3">★</button>
+              <button type="button" data-star="4">★</button>
+              <button type="button" data-star="5" class="on">★</button>
+            </div>
+            <form id="feedbackForm" style="display:grid;gap:10px;margin-top:10px">
+              <input id="fbName" type="text" placeholder="Seu nome (opcional)" />
+              <textarea id="fbText" rows="3" placeholder="Conte o que curtiu ou o que podemos melhorar..." required></textarea>
+              <button type="submit" class="btn-magnetic primary sm">Enviar feedback</button>
+            </form>
+            <div id="fbList" class="fb-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <h3>❓ Perguntas Rápidas</h3>
+            <div class="faq-list">
+              <details><summary>Como funciona o cálculo de frete?</summary><p>Digite seu CEP na página do produto ou na finalização. Consultamos sua cidade/UF automaticamente e calculamos prazo e valor por região (grátis acima de R$ 199).</p></details>
+              <details><summary>Quando o pagamento real (Pix/Cartão) será liberado?</summary><p>Esta é a prévia interativa completa do fluxo. O gateway de pagamento será conectado na próxima etapa do projeto.</p></details>
+              <details><summary>Como virar os cards em 3D?</summary><p>Clique no botão <b>↻</b> no canto superior direito de qualquer produto (ou no card de destaque do topo) para girar suavemente e ver especificações e variantes.</p></details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <!-- JANELA FLUTUANTE ARRASTÁVEL DA SACOLA -->
   <div class="float-window" id="cartWindow" hidden>
@@ -129,46 +293,39 @@
     </div>
     <div class="fw-body" id="cartItems"></div>
     <div class="fw-foot">
-      <div class="fw-coupon">
-        <input id="couponInput" type="text" placeholder="Cupom: WINCY15" />
-        <button id="applyCouponBtn">Aplicar</button>
-      </div>
       <div class="fw-total">
-        <span>Total</span>
+        <span>Subtotal</span>
         <strong id="cartTotal">R$ 0,00</strong>
       </div>
-      <button class="btn-magnetic primary full" id="checkoutBtn">Continuar pedido →</button>
+      <button class="btn-magnetic primary full" id="goCheckoutFromDrawer">Ir para Finalização →</button>
     </div>
   </div>
 
-  <!-- DOCK FLUTUANTE INFERIOR (BARRA DE TAREFAS INTERATIVA) -->
+  <!-- DOCK FLUTUANTE INFERIOR (BARRA DE TAREFAS) -->
   <nav class="dock" aria-label="Barra de tarefas Wincy">
-    <button class="dock-item active" data-dock="vitrine" title="Vitrine">
-      <span class="dock-ico">✦</span>
-      <span class="dock-lbl">Vitrine</span>
+    <button class="dock-item active" data-dock="home">
+      <span class="dock-ico">✦</span><span class="dock-lbl">Vitrine</span>
     </button>
-    <button class="dock-item" data-dock="catalogo" title="Catálogo">
-      <span class="dock-ico">⊞</span>
-      <span class="dock-lbl">Catálogo</span>
+    <button class="dock-item" data-dock="catalogo">
+      <span class="dock-ico">⊞</span><span class="dock-lbl">Catálogo</span>
     </button>
-    <button class="dock-item" data-dock="buscar" title="Buscar">
-      <span class="dock-ico">⌕</span>
-      <span class="dock-lbl">Buscar</span>
-    </button>
-    <button class="dock-item" data-dock="salvos" title="Favoritos">
-      <span class="dock-ico">♡</span>
-      <span class="dock-lbl">Salvos</span>
+    <button class="dock-item" data-dock="salvos">
+      <span class="dock-ico">♡</span><span class="dock-lbl">Salvos</span>
       <span class="dock-badge" id="dockFavCount">0</span>
     </button>
-    <div class="dock-sep"></div>
-    <button class="dock-item" data-dock="sacola" title="Abrir Sacola Flutuante">
-      <span class="dock-ico">🛍</span>
-      <span class="dock-lbl">Sacola</span>
+    <button class="dock-item" data-dock="sacola">
+      <span class="dock-ico">🛍</span><span class="dock-lbl">Sacola</span>
       <span class="dock-badge accent" id="dockCartCount">0</span>
     </button>
-    <button class="dock-item" data-dock="tema" title="Trocar Degradê Tie-Dye">
-      <span class="dock-ico">◐</span>
-      <span class="dock-lbl">Cor</span>
+    <div class="dock-sep"></div>
+    <button class="dock-item" data-dock="checkout">
+      <span class="dock-ico">✓</span><span class="dock-lbl">Pedido</span>
+    </button>
+    <button class="dock-item" data-dock="help">
+      <span class="dock-ico">?</span><span class="dock-lbl">Ajuda</span>
+    </button>
+    <button class="dock-item" data-dock="tema">
+      <span class="dock-ico">◐</span><span class="dock-lbl">Cor</span>
     </button>
   </nav>
 
