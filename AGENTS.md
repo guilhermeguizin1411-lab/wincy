@@ -1,6 +1,6 @@
 # AGENTS.md — Regras do Workspace Compartilhado (Projeto Wincy)
 
-Este repositório é trabalhado em dupla por **Guilherme** e seu **parceiro**, cada um usando o seu próprio **Google Antigravity**.
+Este repositório é trabalhado em dupla por **Guilherme (`@guilhermeguizin1411-lab`)** e **João Cândido (`@joaocandidoo`)**, cada um usando o seu próprio **Google Antigravity**.
 
 ## 1. Escopo estrito
 - Alterar **apenas** arquivos dentro deste repositório (`Wincy`).
